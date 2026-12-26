@@ -79,25 +79,13 @@ def install(engine):
         importlib.invalidate_caches()
 
 
-def install_voice(notice):
-    """Движок голоса Piper. У новых установок уже есть, у старых ставится при первом ответе."""
-    if importlib.util.find_spec("piper_tts") is None:
-        notice()
-        exe = Path(sys.executable).with_name(
-            "python.exe" if sys.platform == "win32" else Path(sys.executable).name)
-        # by lozanovvv_
-        subprocess.run([str(exe), "-m", "pip", "install", "piper-tts>=1.9,<2"], check=True,
-                       creationflags=0x08000000 if sys.platform == "win32" else 0)
-        importlib.invalidate_caches()
-
-
 def open_login(root):
     if sys.platform == "darwin":
         subprocess.run(["open", "-a", "Terminal", str(root / "login.command")], check=False)
         import claude_agent_sdk
         exe = Path(claude_agent_sdk.__file__).parent / "_bundled" / "claude"
-        # by lozanovvv_
         for _ in range(100):            # ждём до пяти минут, пока человек войдёт
+            # by lozanovvv_
             time.sleep(3)
             if subprocess.run([str(exe), "auth", "status"], capture_output=True).returncode == 0:
                 return
@@ -107,8 +95,8 @@ def open_login(root):
 
 
 def configure(values):
-    # by lozanovvv_
     """Настройки из установщика. Незнакомые ключи и значения отбрасываются."""
+    # by lozanovvv_
     from . import config
     cfg = config.Config()
     cfg.update({k: v for k, v in values.items() if k in config.DEFAULTS})
@@ -118,18 +106,20 @@ def configure(values):
     config.set_autostart(fresh["autostart"])
 
 
-# by lozanovvv_
 def prepare():
+    # by lozanovvv_
     """Скачивает модель речи и голос заранее, чтобы первый запуск не ждал."""
     from . import config, ears, mouth
     cfg = config.Config()
     ears.Recognizer(cfg, print).load()
     if cfg["voice"] not in ("off", "system"):
-        mouth.Mouth(cfg, lambda v: None, print)._load(cfg["voice"])
+        voice = mouth.Mouth(cfg, lambda v: None, print)
+        voice.prepare()
+        voice.speaker.close()
 
 
+# by lozanovvv_
 if __name__ == "__main__":
-    # by lozanovvv_
     if sys.argv[1] == "configure":
         configure(json.loads(sys.argv[2]))
         sys.exit()
@@ -139,8 +129,8 @@ if __name__ == "__main__":
     from .config import Config
     engine = sys.argv[1]
     if engine not in ("claude", "codex"):
+        # by lozanovvv_
         sys.exit("claude или codex")
-    # by lozanovvv_
     print(f" Скачиваю {NAMES[engine]}.")
     install(engine)
     cfg = Config()

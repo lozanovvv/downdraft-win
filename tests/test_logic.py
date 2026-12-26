@@ -377,9 +377,9 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
         def close(self):
             pass
     monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(OutputStream=Out))
-    cfg, talking = {"voice": "dmitri"}, [False]
+    cfg, talking = {"voice": "eugene"}, [False]
     m = Mouth(cfg, lambda v: None, print, lambda: talking[0])
-    m._load = lambda name, english=None: None
+    m.prepare = lambda: None
     m._sound = lambda text: iter([(22050, np.ones(1024 * 200, "f4"))])
     m.start()
     # by lozanovvv_
@@ -583,7 +583,7 @@ def test_every_label_has_an_english_name():
         # by lozanovvv_
         for text in [*shown, *(t for _, t in ui.SWITCHES), "Подтвердите отправку: Hello",
                      "Лимит Codex исчерпан. Продолжает Gemini.", "Обычная, Sonnet",
-                     "Скачиваю голос John, около 60 МБ. Один раз.",
+                     "Скачиваю русский голос, около 270 МБ. Один раз.",
                      "Нет входа в Claude. Стрелочка у кружка, «Войти».",
                      "Нет связи с Codex. Проверьте интернет и VPN.",
                      "Не выполнено: программа «Foo» не найдена в меню «Пуск»"]:
@@ -892,3 +892,86 @@ def test_openai_by_key_speaks_responses(monkeypatch):
     kinds = [i.get("type") or i["role"] for i in sent[1]["input"]]
     assert kinds == ["user", "reasoning", "function_call", "function_call_output", "user"]
     assert sent[1]["input"][4]["content"][0]["type"] == "input_image"
+
+
+def test_russian_reading():
+    from downdraft.reading import number, russian, sentences
+    assert russian("Сейчас 15:30, осталось 2 минуты и 1 сообщение") == \
+        "Сейчас пятнадцать тридцать, осталось две минуты и одно сообщение"
+    assert russian("26 декабря 2026 года, −5°C, 20%") == \
+        "двадцать шестого декабря две тысячи двадцать шестого года, минус пять градусов, " \
+        "двадцать процентов"
+    # by lozanovvv_
+    assert russian("Открыл Discord и YouTube Music") == "Открыл дискорд и ютуб мьюзик"
+    assert number(1_002_041) == "один миллион две тысячи сорок один"
+    assert not __import__("re").search("[A-Za-z0-9]", russian("RTX 5060, report_v2.docx, a1b2"))
+    assert list(sentences("Готово. Письмо открыто! Читать?")) == \
+        ["Готово.", "Письмо открыто!", "Читать?"]
+
+
+def test_voice_process_answers_and_recovers(monkeypatch):
+    import io
+    import json
+    # by lozanovvv_
+
+    from downdraft import mouth
+    started = []
+
+    class Child:
+        def __init__(self, *a, **k):
+            started.append(self)
+            sound = np.ones(4, "f4").tobytes()
+            self.stdin = io.BytesIO()
+            self.stdout = io.BytesIO(b'{"notice": "wait"}\n' + json.dumps(
+                # by lozanovvv_
+                {"rate": 48000, "size": len(sound)}).encode() + b"\n" + sound)
+
+        def poll(self):
+            return None
+
+        def kill(self):
+            pass
+
+        def wait(self, t):
+            pass
+    # by lozanovvv_
+    monkeypatch.setattr(mouth.subprocess, "Popen", Child)
+    told = []
+    s = mouth.Speaker(told.append)
+    rate, sound = s.ask("eugene", False, "Готово.")
+    assert rate == 48000 and len(sound) == 4 and told == ["wait"]
+    with pytest.raises(RuntimeError):       # процесс голоса умер
+        s.ask("eugene", False, "Ещё.")
+    s.close()
+    s.ask("eugene", False, "Снова.")
+    assert len(started) == 2
+# by lozanovvv_
+
+
+def test_installer_pages_slide(monkeypatch):
+    monkeypatch.setenv("QT_QPA_PLATFORM", "offscreen")
+    from pathlib import Path
+    monkeypatch.syspath_prepend(str(Path(__file__).parent.parent / "installer"))
+    from PySide6.QtWidgets import QApplication
+    qt = QApplication.instance() or QApplication([])
+    import installer
+    w = installer.Window()
+    # by lozanovvv_
+    w.show()
+    w._next()
+    assert w.page == 1 and w.shots and all(p.isHidden() for p in w.parts)
+    w._next()                               # нажали ещё раз, не дождавшись перехода
+    for _ in range(40):
+        w.last -= 0.05
+        w._tick()
+    assert w.page == 2 and not w.shots and all(p.isVisible() for p in w.parts)
+    w._back()
+    w._settle()
+    # by lozanovvv_
+    w._choose("engine", "gemini")
+    assert [c.level.to for c in w.parts[:4]] == [0, 0, 1, 0]
+    monkeypatch.setattr(installer, "moves", False)      # анимации выключены в системе
+    w._next()
+    assert w.page == 2 and not w.shots
+    w.clock.stop()
+    qt.processEvents()

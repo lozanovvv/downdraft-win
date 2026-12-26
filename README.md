@@ -17,7 +17,7 @@ Written in Python from scratch. Interface and commands in English and Russian.
 </tr>
 </table>
 
-<p align="center"><img alt="version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
+<p align="center"><img alt="version 2.3.0" src="https://img.shields.io/badge/version-2.3.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
 
 <p align="center"><a href="https://github.com/lozanovvv/downdraft-win/releases/latest/download/Downdraft-Setup.exe"><img alt="DOWNLOAD FOR WINDOWS" src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-ff8a4c?style=for-the-badge"></a> <a href="https://github.com/lozanovvv/downdraft-mac"><img alt="MAC VERSION" src="https://img.shields.io/badge/MAC_VERSION-17222b?style=for-the-badge&logo=apple&logoColor=white"></a></p>
 
@@ -59,7 +59,7 @@ Paid services charge you for every request, so set a spending limit in their acc
 
 ## Voices
 
-Answers are spoken on your computer, in the language of the answer. Four voices, each with a Russian pair: John, Norman, Bryce and Kristin. Or pick the voice of the system, or switch it off.
+Answers are spoken on your computer, in the language of the answer. Four voices: Alex, Sarah, James and Olivia. The Russian ones are native Russian voices that place the stress themselves. Or pick the voice of the system, or switch it off.
 
 ## Install
 
@@ -94,7 +94,7 @@ Answers are spoken on your computer, in the language of the answer. Four voices,
 ## More
 
 - [Full guide, in Russian](docs/GUIDE.ru.md)
-- Code is under the MIT licence. The Piper voice engine is installed separately and is GPL-3.0. English voices are in the public domain. The Russian voice paired with Bryce is for non-commercial use only (CC BY-NC-SA 4.0).
+- Code is under the MIT licence. Voices are downloaded separately: Supertonic 3 for English (OpenRAIL-M), Silero 5.6 for Russian (CC BY-NC-SA 4.0, non-commercial use only).
 - Not affiliated with any of the AI services named here.
 
 <p align="right"><sub>by lozanovvv_</sub></p>

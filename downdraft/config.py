@@ -28,7 +28,7 @@ DEFAULTS = {
     "hearing": "exact",        # fast | exact | max: точность распознавания речи
     "language": "auto",        # auto | ru | en
     "pace": "normal",          # slow | normal | fast
-    "voice": "dmitri",         # off | dmitri | denis | ruslan | irina | system
+    "voice": "aidar",          # off | aidar | kseniya | eugene | baya | system
     "whisper": "auto",         # auto | large-v3-turbo | small | base
     # by lozanovvv_
     "microphone": None,
@@ -45,14 +45,15 @@ MODES = ("fast", "normal", "smart")
 ENGINES = ("claude", "codex", "gemini", "deepseek", "grok", "qwen", "kimi", "glm", "mistral",
            "openrouter", "ollama")
 THINK = ("auto", "off", "some", "deep")
-VOICES = ("off", "dmitri", "denis", "ruslan", "irina", "system")
+VOICES = ("off", "aidar", "kseniya", "eugene", "baya", "system")
+OLD_VOICES = {"dmitri": "aidar", "denis": "aidar", "ruslan": "eugene", "irina": "kseniya"}
 HEARING = ("fast", "exact", "max")
 log = logging.getLogger("downdraft")
 
 
 def setup_logging():
-    BASE.mkdir(parents=True, exist_ok=True)
     # by lozanovvv_
+    BASE.mkdir(parents=True, exist_ok=True)
     h = logging.handlers.RotatingFileHandler(
         BASE / "downdraft.log", maxBytes=500_000, backupCount=1, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
@@ -62,8 +63,8 @@ def setup_logging():
     if sys.stdout is None:
         sys.stdout = open(os.devnull, "w", encoding="utf-8")
     if sys.stderr is None:
+        # by lozanovvv_
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
-# by lozanovvv_
 
 
 class Config(dict):
@@ -73,8 +74,8 @@ class Config(dict):
             saved = json.loads(FILE.read_text(encoding="utf-8"))
             self.update({k: v for k, v in saved.items() if k in DEFAULTS})
         except FileNotFoundError:
+            # by lozanovvv_
             pass
-        # by lozanovvv_
         except (OSError, ValueError, AttributeError) as e:
             log.warning("config unreadable, using defaults: %s", e)
         if self["mode"] not in MODES:
@@ -84,9 +85,9 @@ class Config(dict):
         words.now = self["interface"]
         if self["think"] not in THINK:
             self["think"] = "auto"
+        # by lozanovvv_
         if self["voice"] not in VOICES:
-            # by lozanovvv_
-            self["voice"] = "dmitri"
+            self["voice"] = OLD_VOICES.get(str(self["voice"]), "aidar")
         if self["hearing"] not in HEARING:
             self["hearing"] = "exact"
         if self["talk"] not in ("open", "button"):
@@ -95,8 +96,8 @@ class Config(dict):
             self["talk_key"] = DEFAULTS["talk_key"]
         self["allow_all"] = self["allow_all"] is True
         if self["engine"] not in ENGINES:
+            # by lozanovvv_
             self["engine"] = "claude"
-        # by lozanovvv_
         for key in ("claude_access", "codex_access"):
             if self[key] not in ("plan", "api"):
                 self[key] = "plan"
@@ -106,8 +107,8 @@ class Config(dict):
     def save(self):
         BASE.mkdir(parents=True, exist_ok=True)
         tmp = FILE.with_suffix(".tmp")
-        tmp.write_text(json.dumps(self, ensure_ascii=False, indent=2), encoding="utf-8")
         # by lozanovvv_
+        tmp.write_text(json.dumps(self, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, FILE)
 
 
@@ -117,8 +118,8 @@ def set_autostart(on: bool):
         win.set_autostart(on)
         return
     if sys.platform != "win32":
+        # by lozanovvv_
         return
-    # by lozanovvv_
     import winreg
     path = r"Software\Microsoft\Windows\CurrentVersion\Run"
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
@@ -128,7 +129,7 @@ def set_autostart(on: bool):
             winreg.SetValueEx(key, APP, 0, winreg.REG_SZ, f'"{exe}" "{script}" --hidden')
         else:
             try:
+                # by lozanovvv_
                 winreg.DeleteValue(key, APP)
-            # by lozanovvv_
             except FileNotFoundError:
                 pass

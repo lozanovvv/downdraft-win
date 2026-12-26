@@ -34,6 +34,7 @@ jobs:
           ./Downdraft-Setup.exe --silent 'C:\dd\app' claude > setup.txt || (cat setup.txt; cat "$(cygpath "$TEMP")/downdraft-setup.log"; exit 1)
           cat setup.txt; tail -5 "$(cygpath "$TEMP")/downdraft-setup.log"
           cd /c/dd/app && .venv/Scripts/python.exe -c "import downdraft, downdraft.app; print(downdraft.__version__, 'ok')"
+          PYTHONUTF8=1 .venv/Scripts/python.exe -c "from downdraft.mouth import Mouth; m = Mouth({'voice': 'aidar'}, print, print); print([(t[:9], r, len(a)) for t in ('Готово, письмо открыто.', 'The mail is open.') for r, a in m._sound(t)]); m.speaker.close()"
       - uses: actions/upload-artifact@v4
         with:
           name: installer

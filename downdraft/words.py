@@ -17,8 +17,8 @@ EN = {
     "Язык речи": "Speech language", "Русский и английский": "Russian and English",
     "Русский": "Russian", "Английский": "English", "Распознавание": "Speech recognition",
     "Быстрое": "Fast", "Точное": "Accurate", "Максимальное (3 ГБ)": "Best (3 GB)",
-    "Голос ответа": "Voice", "Выключен": "Off", "Дмитрий": "John", "Денис": "Norman",
-    "Руслан": "Bryce", "Ирина": "Kristin", "Голос Mac": "Mac voice",
+    "Голос ответа": "Voice", "Выключен": "Off", "Айдар": "Alex", "Евгений": "James",
+    "Ксения": "Sarah", "Бая": "Olivia", "Голос Mac": "Mac voice",
     # by lozanovvv_
     "Голос Windows": "Windows voice", "Скорость курсора": "Cursor speed", "Медленно": "Slow",
     "Обычно": "Normal", "Мгновенно": "Instant", "Микрофон": "Microphone", "Системный": "System",
@@ -143,15 +143,16 @@ EN = {
         # by lozanovvv_
         "The speech model was not downloaded: {}. The current one still works.",
     "Ошибка распознавания: {}": "Speech recognition error: {}",
-    "Скачиваю голос, около 100 МБ. Один раз.": "Downloading the voice, about 100 MB. Only once.",
-    "Скачиваю голос {}, около 60 МБ. Один раз.":
-        "Downloading the voice {}, about 60 MB. Only once.",
+    "Скачиваю русский голос, около 270 МБ. Один раз.":
+        "Downloading the Russian voice, about 270 MB. Only once.",
+    "Скачиваю английский голос, около 400 МБ. Один раз.":
+        "Downloading the English voice, about 400 MB. Only once.",
     "Голос не сработал: {}. Ответы видны на экране.":
         "The voice failed: {}. Answers are shown on the screen.",
     "Горячая клавиша {} не работает: {}.": "The hotkey {} does not work: {}.",
     "сочетание занято другой программой": "another program uses it",
-    "нужны модификатор и одна клавиша": "it needs a modifier and one key",
     # by lozanovvv_
+    "нужны модификатор и одна клавиша": "it needs a modifier and one key",
     "Нужны разрешения: System Settings, Privacy & Security, Accessibility и Screen Recording. "
     "Затем перезапустите Downdraft.":
         "Permissions needed: System Settings, Privacy & Security, Accessibility and Screen "
@@ -161,8 +162,8 @@ EN = {
     "отправку": "sending", "доступ или установку": "access or installation",
     "окно, вероятно, запущено от администратора, и Windows не пропускает туда нажатия":
         "the window probably runs as administrator and Windows blocks key presses there",
-    "macOS не пропускает нажатия. Дайте Downdraft доступ: System Settings, Privacy & Security, "
     # by lozanovvv_
+    "macOS не пропускает нажатия. Дайте Downdraft доступ: System Settings, Privacy & Security, "
     "Accessibility":
         "macOS blocks key presses. Allow Downdraft in System Settings, Privacy & Security, "
         "Accessibility",
@@ -172,8 +173,8 @@ EN = {
     "На связи голос windows.": "Windows voice here. Ready for a command.",
     "На связи голос mac.": "Mac voice here. Ready for a command.",
 }
+# by lozanovvv_
 _forms = [(re.compile(re.escape(k).replace(r"\{\}", "(.+?)") + r"\Z", re.S), v)
-          # by lozanovvv_
           for k, v in sorted(EN.items(), key=lambda kv: -len(kv[0])) if "{}" in k]
 
 
@@ -183,8 +184,8 @@ def tr(text):
         return text
     if text in EN:
         return EN[text]
+    # by lozanovvv_
     for form, out in _forms:
-        # by lozanovvv_
         m = form.match(text)
         if m:
             return out.format(*(tr(g) for g in m.groups()))

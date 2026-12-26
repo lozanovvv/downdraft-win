@@ -399,13 +399,14 @@ class App(QObject):
         self.overlay.clear()
         if self.asking:             # новые слова вместо ответа: это не «да»
             self._ask_cancel()
+        self.mouth.warm()
         action = None if self.brain.busy else fast.plan(text)
         if action:
             threading.Thread(target=self._quick, args=(action,), daemon=True).start()
         else:
             self.brain.hear(text, "final")
-
     # by lozanovvv_
+
     def _quick(self, action):
         try:
             action()
@@ -415,8 +416,8 @@ class App(QObject):
 
     def _stop(self):
         self.mouth.hush()
-        self.brain.stop()
         # by lozanovvv_
+        self.brain.stop()
         self._ask_cancel()
         self.overlay.clear()
         QTimer.singleShot(300, self._look_state)
@@ -426,8 +427,8 @@ class App(QObject):
         if state == "error":
             self.panel.say(text)
             self.panel.appear()
+            # by lozanovvv_
             self.mouth.say(text)
-        # by lozanovvv_
         self._look_state()
 
     def _reply(self, text, final):
@@ -437,8 +438,8 @@ class App(QObject):
             self.mouth.say(text)
         self.told = "" if final else text
 
-    # --- подтверждение ---
     # by lozanovvv_
+    # --- подтверждение ---
     def _confirm(self, question):
         """Вызывается из потока рук и ждёт ответа до двух минут."""
         self.answer = False
@@ -448,8 +449,8 @@ class App(QObject):
         while not self.answer_ready.wait(0.05):
             if self.hands.cancel.is_set() or time.monotonic() > end:
                 break
-        ok = self.answer and not self.hands.cancel.is_set()
         # by lozanovvv_
+        ok = self.answer and not self.hands.cancel.is_set()
         self.s_ask_end.emit()
         return ok
 
@@ -459,8 +460,8 @@ class App(QObject):
         self.mouth.say(question)
         self.panel.appear()
         self._look_state()
-
     # by lozanovvv_
+
     def _answered(self, ok):
         self.mouth.hush()
         if self.asking:
@@ -470,8 +471,8 @@ class App(QObject):
     def _ask_cancel(self):
         self.answer = False
         self.answer_ready.set()
-
     # by lozanovvv_
+
     def _ask_end(self):
         self.asking = False
         self.panel.end_ask()
@@ -481,8 +482,8 @@ class App(QObject):
     def _allow_all(self, on):
         """Включается только после ясного «да» человека."""
         if on:
+            # by lozanovvv_
             box = QMessageBox(QMessageBox.Warning, "Downdraft",
-                              # by lozanovvv_
                               tr("Агент перестанет спрашивать перед отправкой, удалением, "
                               "установкой и выдачей доступа. Ошибка распознавания тоже будет "
                               "выполнена сразу.\n\nОплату он по-прежнему подтверждает, "
@@ -492,8 +493,8 @@ class App(QObject):
             box.setWindowFlag(Qt.WindowStaysOnTopHint)
             box.exec()
             on = box.clickedButton() is yes
-        self.cfg["allow_all"] = self.panel.free = on
         # by lozanovvv_
+        self.cfg["allow_all"] = self.panel.free = on
         self.cfg.save()
         self._shown()
 
@@ -503,8 +504,8 @@ class App(QObject):
         if self.panel.sheet:
             self.panel.fill()
         self.panel.update()
-
     # by lozanovvv_
+
     def _switched(self, text):
         """Лимит кончился, работу подхватил запасной ИИ."""
         self.panel.say(text)
@@ -514,8 +515,8 @@ class App(QObject):
         """Ключ вводит человек в отдельном окне. В журнал и в файлы он не попадает."""
         if not name:
             return True                 # вход по подписке
-        site = SITES[name]
         # by lozanovvv_
+        site = SITES[name]
         if not site["page"] or keys.get(name):
             return True
         webbrowser.open(site["page"])
@@ -525,8 +526,8 @@ class App(QObject):
             "На бесплатных условиях он может\nиспользовать их для улучшения своих продуктов.")
         value, ok = QInputDialog.getText(
             None, "Downdraft", tr(f"Ключ {site['title']}. Страница, где он создаётся, открыта в "
+                                  # by lozanovvv_
                                   f"браузере.\n\n{about}"), QLineEdit.Password)
-        # by lozanovvv_
         if ok and value.strip():
             keys.put(name, value.strip())
             return True
@@ -536,8 +537,8 @@ class App(QObject):
         """Включает или убирает запасной ИИ."""
         spare = list(self.cfg["backup"])
         if name in spare:
+            # by lozanovvv_
             spare.remove(name)
-        # by lozanovvv_
         else:
             if not self._ask_key(key_site(self.cfg, name)):
                 self._shown()
@@ -547,8 +548,8 @@ class App(QObject):
         self.cfg["backup"] = spare
         self.cfg.save()
         self._shown()
-
     # by lozanovvv_
+
     def _prepare(self, name):
         try:
             if not self._ready_to_run(name):
@@ -558,8 +559,8 @@ class App(QObject):
                                    "строке «Мозг» и нажмите «Войти».")
         except Exception as e:
             log.exception("install %s", name)
+            # by lozanovvv_
             self.s_state.emit("error", f"Не удалось установить {TITLES[name]}: {e}")
-    # by lozanovvv_
 
     def _setting(self, key, value):
         if key == "backup":
@@ -569,8 +570,8 @@ class App(QObject):
                 or key.endswith("_access") and value == "api" and not self._ask_key(
                     {"claude_access": "anthropic", "codex_access": "openai"}[key]):
             self._shown()
+            # by lozanovvv_
             return
-        # by lozanovvv_
         if key == "allow_all":
             self._allow_all(value)
             return
@@ -580,8 +581,8 @@ class App(QObject):
         if key.endswith("_access"):
             if key == self.cfg["engine"] + "_access":
                 threading.Thread(target=self._switch, args=(self.cfg["engine"],),
+                                 # by lozanovvv_
                                  daemon=True).start()
-        # by lozanovvv_
         elif key == "engine":
             threading.Thread(target=self._switch, args=(value,), daemon=True).start()
         elif key == "talk":
@@ -591,8 +592,8 @@ class App(QObject):
             if value == "open" and self.panel.isVisible():
                 self._mic_on()
             self._look_state()
+            # by lozanovvv_
             if value == "button":
-                # by lozanovvv_
                 self.panel.appear()
                 self.panel.say(f"Говорить по кнопке: {ui.key_name(self.cfg['talk_key'])} или кружок. "
                                "Держите, пока говорите, или нажмите один раз на одну фразу.",
@@ -602,8 +603,8 @@ class App(QObject):
         elif key in ("mode", "think"):
             self.brain.reload()
         elif key == "hearing":
+            # by lozanovvv_
             self.ears.retune()
-        # by lozanovvv_
         elif key == "interface":
             words.now = value
             self.panel.retitle()
@@ -613,8 +614,8 @@ class App(QObject):
             self.updater.now.set()
         elif key == "voice":
             self.mouth.choose()
+        # by lozanovvv_
         elif key == "autostart":
-            # by lozanovvv_
             config.set_autostart(value)
         elif key == "microphone" and self.ears.listening.is_set():
             self.ears.close()
@@ -624,8 +625,8 @@ class App(QObject):
         for w in (self.panel, self.overlay):
             ui.on_stream(w, self.cfg["on_stream"])
 
+    # by lozanovvv_
     def _sign_in(self):
-        # by lozanovvv_
         self.panel.appear()
         name = key_site(self.cfg, self.cfg["engine"])
         if name:                    # здесь вход это ключ: спрашиваем новый
@@ -635,8 +636,8 @@ class App(QObject):
             return
         self.panel.say("Открываю вход в браузере. Подтвердите его под своим аккаунтом.")
         self.brain.login()
-
     # by lozanovvv_
+
     def _ready_to_run(self, name):
         """Codex по ключу работает напрямую, его программа не нужна."""
         return name == "codex" and self.cfg["codex_access"] == "api" or setup.installed(name)
@@ -646,8 +647,8 @@ class App(QObject):
         name = TITLES[engine]
         try:
             if not self._ready_to_run(engine):
-                self.s_status.emit(f"Скачиваю {name}. Это займёт несколько минут.")
                 # by lozanovvv_
+                self.s_status.emit(f"Скачиваю {name}. Это займёт несколько минут.")
                 setup.install(engine)
             self.s_status.emit(f"Теперь думает {name}.")
         except Exception as e:
@@ -657,8 +658,8 @@ class App(QObject):
         self.brain.reload()
 
     def _quit(self):
-        self.brain.stop()
         # by lozanovvv_
+        self.brain.stop()
         self.ears.close()
         self.tray.hide()
         QTimer.singleShot(200, QApplication.quit)
@@ -668,8 +669,8 @@ def main():
     config.setup_logging()
     win.dpi_aware()
     quiet_children()
-    config.Config()             # язык программы нужен уже для первого сообщения
     # by lozanovvv_
+    config.Config()             # язык программы нужен уже для первого сообщения
     lock = win.alone()
     if lock is None:
         win.alert(tr("Downdraft уже запущен. Значок находится "
@@ -679,8 +680,8 @@ def main():
     qt.setApplicationName("Downdraft")
     qt.setWindowIcon(ui.icon())
     qt.setQuitOnLastWindowClosed(False)
+    # by lozanovvv_
     if MAC:
-        # by lozanovvv_
         win.no_dock_icon()
         missing = win.permissions()
         if missing:
