@@ -108,15 +108,43 @@ def open_login(root):
 
 
 # by lozanovvv_
+def configure(values):
+    """Настройки из установщика. Незнакомые ключи и значения отбрасываются."""
+    from . import config
+    cfg = config.Config()
+    cfg.update({k: v for k, v in values.items() if k in config.DEFAULTS})
+    cfg.save()
+    fresh = config.Config()         # проверяет значения
+    fresh.save()
+    config.set_autostart(fresh["autostart"])
+
+# by lozanovvv_
+
+def prepare():
+    """Скачивает модель речи и голос заранее, чтобы первый запуск не ждал."""
+    from . import config, ears, mouth
+    cfg = config.Config()
+    ears.Recognizer(cfg, print).load()
+    if cfg["voice"] not in ("off", "system"):
+        mouth.Mouth(cfg, lambda v: None, print)._load(cfg["voice"])
+
+
+# by lozanovvv_
 if __name__ == "__main__":
+    if sys.argv[1] == "configure":
+        configure(json.loads(sys.argv[2]))
+        sys.exit()
+    if sys.argv[1] == "prepare":
+        prepare()
+        sys.exit()
     from .config import Config
     engine = sys.argv[1]
     if engine not in ("claude", "codex"):
+        # by lozanovvv_
         sys.exit("claude или codex")
     print(f" Скачиваю {NAMES[engine]}.")
     install(engine)
     cfg = Config()
     cfg["engine"] = engine
     cfg.save()
-    # by lozanovvv_
     print(f" {NAMES[engine]} готов.")

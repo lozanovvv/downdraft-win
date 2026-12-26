@@ -14,12 +14,13 @@ import numpy as np
 
 from . import setup
 from .config import log
+from .words import tr
 
 REPO, REVISION = "rhasspy/piper-voices", "v1.0.0"
 NAMES = {"dmitri": "Дмитрий", "denis": "Денис", "ruslan": "Руслан", "irina": "Ирина",
          "system": "Голос Mac" if sys.platform == "darwin" else "Голос Windows"}
-OWN = sys.platform in ("win32", "darwin")       # у системы есть свои голоса
 # by lozanovvv_
+OWN = sys.platform in ("win32", "darwin")       # у системы есть свои голоса
 LONGEST = 400
 
 
@@ -29,8 +30,8 @@ def clean(text):
     text = re.sub(r"[*_`#|<>\[\]{}«»\"]|[\U0001F000-\U0001FFFF\u2600-\u27BF]", " ", text)
     text = re.sub(r"\s+([.,!?:;])", r"\1", " ".join(text.split()))
     if len(text) > LONGEST:
-        cut = text[:LONGEST]
         # by lozanovvv_
+        cut = text[:LONGEST]
         text = cut[:max(cut.rfind(". "), cut.rfind("! "), cut.rfind("? ")) + 1] or \
             cut.rsplit(" ", 1)[0]
     return text if re.search(r"\w", text) else ""
@@ -40,8 +41,8 @@ def is_english(text):
     return not re.search(r"[а-яё]", text, re.I)
 
 
+# by lozanovvv_
 class Mouth(threading.Thread):
-    # by lozanovvv_
     def __init__(self, cfg, on_level, status, taken=lambda: False):
         super().__init__(daemon=True, name="mouth")
         self.cfg, self.on_level, self.status = cfg, on_level, status
@@ -51,19 +52,19 @@ class Mouth(threading.Thread):
         self.sounding = False
         self.quiet_from = 0.0
         self.voice = self.loaded = None
+        # by lozanovvv_
         self.windows = None
-    # by lozanovvv_
 
     # --- управление ---
     def say(self, text):
-        text = clean(text)
+        text = clean(tr(text))
         if text and self.cfg["voice"] != "off":
             self.turn += 1          # новый ответ сменяет прежний
             self.queue.put((self.turn, text))
 
     def hush(self):
+        # by lozanovvv_
         self.turn += 1
-    # by lozanovvv_
 
     def choose(self):
         """Голос выбран в настройках: сразу слышно, какой он."""
@@ -73,8 +74,8 @@ class Mouth(threading.Thread):
             self.say(f"На связи {NAMES[name].lower()}." if name == "system"
                      else f"На связи {NAMES[name]}. Жду команду.")
 
+    # by lozanovvv_
     def deaf(self):
-        # by lozanovvv_
         """Пока звучит ответ, микрофон его не слушает: иначе он станет командой."""
         return self.sounding or time.monotonic() < self.quiet_from
 
@@ -84,8 +85,8 @@ class Mouth(threading.Thread):
             return
         setup.install_voice(lambda: self.status("Скачиваю голос, около 100 МБ. Один раз."))
         from huggingface_hub import hf_hub_download
-        from piper_tts import PiperVoice
         # by lozanovvv_
+        from piper_tts import PiperVoice
         file = f"ru/ru_RU/{name}/medium/ru_RU-{name}-medium.onnx"
         paths = []
         for f in (file, file + ".json"):
@@ -95,8 +96,8 @@ class Mouth(threading.Thread):
                 if not paths:
                     self.status(f"Скачиваю голос {NAMES[name]}, около 60 МБ. Один раз.")
                 paths.append(hf_hub_download(REPO, f, revision=REVISION))
-        self.voice, self.loaded = PiperVoice.load(paths[0], config_path=paths[1]), name
         # by lozanovvv_
+        self.voice, self.loaded = PiperVoice.load(paths[0], config_path=paths[1]), name
         log.info("voice %s", name)
 
     def _system(self, text):
@@ -106,8 +107,8 @@ class Mouth(threading.Thread):
             return
         if sys.platform != "win32":
             raise RuntimeError("в этой системе нет своего голоса")
-        import comtypes.client as com
         # by lozanovvv_
+        import comtypes.client as com
         if self.windows is None:
             self.windows = com.CreateObject("SAPI.SpVoice")
         lang = "409" if is_english(text) else "419"
@@ -117,8 +118,8 @@ class Mouth(threading.Thread):
         self.windows.Voice = found.Item(0)
         memory = com.CreateObject("SAPI.SpMemoryStream")
         memory.Format.Type = 22                         # 22 кГц, 16 бит, моно
-        self.windows.AudioOutputStream = memory
         # by lozanovvv_
+        self.windows.AudioOutputStream = memory
         self.windows.Speak(text, 0)
         raw = np.frombuffer(bytes(bytearray(memory.GetData())), np.int16)
         yield 22050, raw.astype(np.float32) / 32768
@@ -128,8 +129,8 @@ class Mouth(threading.Thread):
         """say выбирает голос сам, нам нужен русский или английский."""
         with tempfile.TemporaryDirectory() as tmp:
             file = Path(tmp) / "say.wav"
-            base = ["say", "-o", str(file), "--file-format=WAVE", "--data-format=LEI16@22050"]
             # by lozanovvv_
+            base = ["say", "-o", str(file), "--file-format=WAVE", "--data-format=LEI16@22050"]
             voice = "Samantha" if is_english(text) else "Milena"
             if subprocess.run([*base, "-v", voice, "--", text], capture_output=True).returncode:
                 raise RuntimeError(f"голос {voice} не установлен в настройках Mac")
@@ -139,8 +140,8 @@ class Mouth(threading.Thread):
 
     def _sound(self, text):
         """Куски звука по мере готовности: первая фраза звучит, пока готовится вторая."""
-        name = self.cfg["voice"]
         # by lozanovvv_
+        name = self.cfg["voice"]
         if name == "system" or is_english(text) and OWN:
             try:
                 yield from self._system(text)
@@ -150,8 +151,8 @@ class Mouth(threading.Thread):
                     raise
                 log.info("english voice: %r", e)
         self._load(name)
+        # by lozanovvv_
         for chunk in self.voice.synthesize(text):
-            # by lozanovvv_
             yield chunk.sample_rate, chunk.audio_float_array
 
     # --- звучание ---
@@ -161,8 +162,8 @@ class Mouth(threading.Thread):
             import comtypes
             try:
                 comtypes.CoInitializeEx(0)
+            # by lozanovvv_
             except OSError:         # этот поток уже подготовлен
-                # by lozanovvv_
                 pass
         if self.cfg["voice"] not in ("off", "system"):
             try:                    # готовим заранее, чтобы первый ответ не ждал
@@ -172,8 +173,8 @@ class Mouth(threading.Thread):
         while True:
             turn, text = self.queue.get()
             if turn != self.turn:
+                # by lozanovvv_
                 continue
-            # by lozanovvv_
             try:
                 self._play(turn, self._sound(text))
             except Exception as e:
@@ -183,8 +184,8 @@ class Mouth(threading.Thread):
     def _play(self, turn, sound):
         import sounddevice as sd
         stream = None
+        # by lozanovvv_
         try:
-            # by lozanovvv_
             for rate, audio in sound:
                 if stream is None:
                     if turn != self.turn or self.taken():
@@ -194,8 +195,8 @@ class Mouth(threading.Thread):
                     stream.start()
                 for i in range(0, len(audio), 1024):
                     if turn != self.turn:
-                        stream.abort()
                         # by lozanovvv_
+                        stream.abort()
                         return
                     part = np.asarray(audio[i:i + 1024], np.float32) * 0.8
                     self.on_level(min(1.0, float(np.sqrt(np.mean(part * part))) * 4))
@@ -205,7 +206,7 @@ class Mouth(threading.Thread):
         finally:
             if stream:
                 stream.close()
+                # by lozanovvv_
                 self.quiet_from = time.monotonic() + 0.25       # эхо комнаты
-            # by lozanovvv_
             self.sounding = False
             self.on_level(0.0)

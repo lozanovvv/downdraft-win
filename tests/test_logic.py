@@ -567,3 +567,24 @@ def test_api_engine_runs_tools(monkeypatch):
     assert talk[2]["extra_content"] == {"sign": "x"} and talk[3]["content"] == "screen"
     assert talk[1]["content"][0]["type"] == "text"          # старый снимок убран
     assert talk[4]["content"][0]["type"] == "image_url"
+
+
+# by lozanovvv_
+def test_every_label_has_an_english_name():
+    from downdraft import ui, words
+    from downdraft.words import tr
+    old, words.now = words.now, "en"
+    try:
+        shown = [t for _, title, options in ui.CHOICES for t in (title, *(o for _, o in options))]
+        for text in [*shown, *(t for _, t in ui.SWITCHES), "Подтвердите отправку: Hello",
+                     "Лимит Codex исчерпан. Продолжает Gemini.", "Обычная, Sonnet",
+                     "Скачиваю голос Дмитрий, около 60 МБ. Один раз.",
+                     "Нет входа в Claude. Стрелочка у кружка, «Войти».",
+                     # by lozanovvv_
+                     "Нет связи с Codex. Проверьте интернет и VPN.",
+                     "Не выполнено: программа «Foo» не найдена в меню «Пуск»"]:
+            assert not __import__("re").search("[а-яё]", tr(text), 2), (text, tr(text))
+        assert tr("Подтвердите отправку: Hello") == "Confirm sending: Hello"
+        assert tr("Письмо Илье открыто.") == "Письмо Илье открыто."     # ответ ИИ не трогаем
+    finally:
+        words.now = old

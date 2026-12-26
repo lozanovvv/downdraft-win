@@ -1,26 +1,47 @@
 name: test
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest]
-    runs-on: ${{ matrix.os }}
-    # by lozanovvv_
-    timeout-minutes: 25
+  # by lozanovvv_
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 40
     env:
       PYTHONUTF8: 1
-    steps:
-      # репозиторий в формате SHA-256, checkout@v4 его не читает
-      - run: git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY" .
+    defaults:
+      run:
         shell: bash
+    steps:
+      # by lozanovvv_
+      # репозиторий в формате SHA-256, checkout@v4 его не читает
+      - run: git clone --depth 1 --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY" .
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements.txt pytest pyflakes
-      - run: python -m pyflakes downdraft
-      # by lozanovvv_
+      - run: pip install -r requirements.txt pytest pyflakes pyinstaller uv
+      - run: python -m pyflakes downdraft installer
       - run: python -m pytest -q tests
+      # by lozanovvv_
+      - run: python installer/build.py && ls -la dist
+      - name: install from the built file
+        run: |
+          mkdir -p /c/dd && cd dist
+          ./Downdraft-Setup.exe --silent 'C:\dd\app' claude > setup.txt || (cat setup.txt; cat "$(cygpath "$TEMP")/downdraft-setup.log"; exit 1)
+          cat setup.txt; tail -5 "$(cygpath "$TEMP")/downdraft-setup.log"
+          cd /c/dd/app && .venv/Scripts/python.exe -c "import downdraft, downdraft.app; print(downdraft.__version__, 'ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer
+          path: dist/Downdraft-Setup.exe
+      # by lozanovvv_
+      - if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "Downdraft ${GITHUB_REF_NAME#v}" --notes-file docs/RELEASE.md
+          gh release upload "$GITHUB_REF_NAME" dist/Downdraft-Setup.exe -R "$GITHUB_REPOSITORY" --clobber
