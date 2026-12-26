@@ -1,98 +1,87 @@
-# Downdraft
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a></p>
 
-Голосовой агент для Windows 10 (2004+) и 11. Видит экран, щёлкает, печатает и открывает программы. Думает Claude (подписка Claude), Codex (аккаунт ChatGPT), Gemini, бесплатные модели OpenRouter или локальная Ollama. Когда лимит одного заканчивается, работу продолжает следующий.
+<p align="center"><img src="docs/banner.png" alt="Downdraft" width="100%"></p>
 
-## Установка
+<p align="center">
+<b>An agent that starts working while you are still speaking.</b><br>
+It sees the screen, clicks, types, opens apps and answers aloud. Talk to it freely or hold <kbd>F8</kbd>.<br>
+Written in Python from scratch. The interface is in Russian, commands work in Russian and English.
+</p>
 
-1. Распакуйте архив в постоянную папку, например `C:\Downdraft`.
-2. Запустите `install.bat`. Он поставит компоненты и спросит, кто будет думать: Claude или Codex. Для Codex после запуска войдите в ChatGPT: стрелочка у кружка, «Войти».
-3. При первом запуске скачается модель речи: около 1,6 ГБ для видеокарты, около 0,5 ГБ для процессора.
+<table align="center">
+<tr>
+<td align="center" width="25%"><h3>2.8 s</h3>to open Notepad and type a greeting<br><sub>Claude, one spoken phrase</sub></td>
+<td align="center" width="25%"><h3>32 ms</h3>from the key press to a live microphone<br><sub>closed again on release</sub></td>
+<td align="center" width="25%"><h3>5</h3>AIs that take over from each other<br><sub>same task, same spot</sub></td>
+<td align="center" width="25%"><h3>$0</h3>on top of what you already have<br><sub>your subscription or a free tier</sub></td>
+</tr>
+</table>
 
-## Управление
+<p align="center"><img alt="version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
 
-| Действие | Как |
+<p align="center"><a href="https://github.com/lozanovvv/downdraft-win/archive/refs/heads/main.zip"><img alt="DOWNLOAD FOR WINDOWS" src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-ff8a4c?style=for-the-badge"></a> <a href="https://github.com/lozanovvv/downdraft-mac"><img alt="MAC VERSION" src="https://img.shields.io/badge/MAC_VERSION-17222b?style=for-the-badge&logo=apple&logoColor=white"></a></p>
+
+<p align="center"><sub>Made by one person: lozanovvv_</sub></p>
+
+> [!WARNING]
+> **Do not run Downdraft next to games with anti-cheat.** It presses keys and moves the mouse by software, and an anti-cheat may treat that as cheating and ban the account. Quit it from the tray first.
+
+> [!IMPORTANT]
+> **Screenshots go to the AI that is working on your task.** Speech recognition and the voice stay on your computer. The free tier of Gemini uses what it receives to improve Google products. Close anything that must not be seen.
+
+## What it does
+
+| Say | It will |
 |---|---|
-| Вызвать или скрыть | Ctrl+Shift+Space |
-| Микрофон и «Скрыть» | наведите курсор на индикатор вверху экрана |
-| Команда текстом | значок в трее, «Напечатать команду…» |
-| Остановить | двойной Esc, кнопка «Стоп» или слово «стоп» |
-| Перехватить | подвигайте мышь: агент остановится, подождёт и сверится с экраном |
-| Ответить на вопрос | «да» / «нет» голосом или кнопкой |
-| Настройки | стрелочка у кружка или правая кнопка по значку в трее |
+| “Open Notepad and write a shopping list” | open the app while you are still talking, then type |
+| “Tell me when the download is done” | watch that window, even when it is covered |
+| “Show me where dark mode is” | circle the place instead of clicking |
+| “Hold W for three seconds” | hold the key and let go on “stop” |
+| “Reply to Ilya that I am late” | write it and ask before sending |
 
-Агент начинает работать, пока вы ещё говорите: открывает программы и окна. Печатает, когда фраза закончена. Текст, оплата, удаление и отправка до конца фразы не выполняются.
+## Several AIs at once
 
-Примеры: «открой Discord», «сделай громче», «найди на YouTube обзор RTX 5060», «покажи, где включить тёмную тему».
+Pick a main one and any number of spares. When a limit runs out, the next AI takes the same task from the same spot and is told what has already been done, so nothing is sent twice. Half an hour later the main one is tried again.
 
-Программа смотрит на экран постоянно: 15 кадров в секунду во время работы, 3 в ожидании, 0 при выключенном микрофоне. Кадры остаются в памяти ПК, ИИ уходят только заметные изменения и только во время задачи. Можно попросить: «следи за загрузкой и скажи, когда закончится».
+| AI | How it connects | Cost |
+|---|---|---|
+| **Claude** | your Claude subscription | included in it |
+| **Codex** | your ChatGPT account | included in it |
+| **Gemini** | a key from Google AI Studio | free tier |
+| **OpenRouter** | a key, free models only | free tier |
+| **Ollama** | runs on your computer | free, no limits |
 
-## Настройки
+Keys are kept in the password store of the system, never in files.
 
-Наведите курсор на кружок и нажмите стрелочку: плашка раскроется вниз. Строка со значением открывает варианты, переключатель срабатывает сразу. Стрелочка вверх сворачивает настройки, «Скрыть» убирает кружок с экрана (вернуть: Ctrl+Shift+Пробел). Те же настройки есть в трее.
+## Install
 
-## Модель и размышления
+1. [Download the archive](https://github.com/lozanovvv/downdraft-win/archive/refs/heads/main.zip) and unpack it to a permanent folder.
+2. Run `install.bat`. It installs Python 3.12 if needed and asks who will think: Claude or Codex.
+3. Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> and speak.
 
-- **Модель:** быстрая, обычная или самая умная. Рядом видно имя: у Claude это Haiku, Sonnet и Opus, у Codex имена приходят от OpenAI.
-- **Как думает:** автоматически, отвечает сразу, недолго думает, думает тщательно. Чем дольше размышление, тем медленнее ответ и больше расход лимита.
+The speech model is downloaded on the first run: about 1.6 GB with an NVIDIA card, about 0.5 GB without one.
 
-## Распознавание речи
+## Controls
 
-- **Быстрое:** фраза закрывается через 0,45 секунды тишины.
-- **Точное** (по умолчанию): разбирает больше вариантов, сверяет русский и английский, знает имена открытых программ, ждёт 0,6 секунды тишины.
-- **Максимальное:** большая модель Whisper large-v3, один раз скачивается около 3 ГБ, нужна видеокарта NVIDIA. Если видеопамяти не хватит, останется точное.
+| | |
+|---|---|
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> | show or hide |
+| <kbd>F8</kbd> | talk while it is held, in “talk by button” mode |
+| <kbd>Esc</kbd> <kbd>Esc</kbd> | stop at once |
+| move the mouse | take over, the agent waits |
+| arrow next to the circle | settings: AI, model, how long it thinks, voice, microphone |
 
-## Голос ответа
+## What it will not do
 
-Агент произносит ответы, вопросы и ошибки. Настройки, «Голос ответа»: Дмитрий, Денис, Руслан, Ирина, голос Windows или «Выключен». Голоса бесплатные, работают на вашем ПК без лимитов, каждый один раз скачивается (около 60 МБ). Английские ответы произносит английский голос Windows, если он установлен.
+- Type passwords, card numbers or codes.
+- Pay without asking, even with “allow everything” on.
+- Send, delete, install or grant access without asking, unless you turned “allow everything” on.
+- Press its own buttons.
 
-Пока агент говорит, микрофон его не слушает. Прервать речь: щелчок по кружку, двойной Esc или кнопка разговора.
+## More
 
-Движок Piper (лицензия GPL-3.0). Голоса Дмитрий и Денис: CC0. Руслан: CC BY-NC-SA 4.0, только некоммерческое использование. У Ирины лицензия автором не указана.
+- [Full guide, in Russian](docs/GUIDE.ru.md)
+- Code is under the MIT licence. The Piper voice engine is installed separately and is GPL-3.0. The voice Ruslan is for non-commercial use only (CC BY-NC-SA 4.0).
+- Not affiliated with Anthropic, OpenAI, Google, OpenRouter or Ollama.
 
-## Клавиши
-
-Агент нажимает и удерживает любые клавиши: «нажми Т», «нажми F5», «нажми пробел два раза», «зажми W на три секунды», «открой чат и напиши привет». Простое «нажми Т» срабатывает без обращения к Claude. Если игра запущена от имени администратора, Windows нажатия не пропустит.
-
-## Несколько ИИ
-
-- **Мозг:** основной ИИ. **Запасные ИИ:** любые остальные, цифра показывает очередь.
-- Лимит кончился или ИИ недоступен: следующий продолжает ту же просьбу с того же места и не повторяет сделанное. Claude и Codex снова пробуются через 30 минут, остальные через 2.
-- Claude и Codex входят по вашей подписке. Для второго из них: выберите его в строке «Мозг», нажмите «Войти», затем верните прежний.
-- Gemini и OpenRouter просят ключ. Его вводите вы, он хранится в хранилище паролей системы. У OpenRouter программа берёт только бесплатные модели.
-- **Снимки экрана уходят тому ИИ, который сейчас работает.** Бесплатный Gemini использует такие данные для улучшения продуктов Google.
-- Ollama работает на вашем компьютере без лимитов. Нужна модель, которая видит картинки и умеет вызывать инструменты.
-
-Codex ставится официальным пакетом OpenAI версии 0.180.0 с проверкой контрольной суммы и не трогает другой установленный Codex.
-
-## Говорить по кнопке
-
-Настройки, «Разговор», «Говорить по кнопке». Микрофон включается только нажатием F8 или кружка на экране:
-
-- **держите** и говорите: отпустили, и команда ушла сразу;
-- **нажмите коротко**: агент выслушает одну фразу и сам выключит микрофон.
-
-Вместо F8 можно выбрать F9 или боковую кнопку мыши. Пока режим включён, другие программы эту кнопку не получают.
-
-## Всё разрешать
-
-Настройки, «Всё разрешать». Агент не спрашивает перед отправкой, удалением, установкой и выдачей доступа. Жёлтое кольцо вокруг кружка напоминает, что режим включён. Оплата подтверждается всегда, пароли и карты агент не вводит.
-
-## Демонстрация экрана
-
-Индикатор, курсор агента и пометки видны в Discord, OBS и на записях. Скрыть их: настройки, «Видно на демонстрации экрана».
-
-## Ограничения
-
-- Оплата, удаление, отправка и установка требуют подтверждения (кроме режима «Всё разрешать», там только оплата). Пароли, карты и коды агент не вводит.
-- Окна с правами администратора и запрос UAC недоступны: так устроена Windows.
-- В играх с античитом не запускать: нажатия и управление мышью могут счесть читом.
-- Звук распознаётся на вашем ПК. Снимки экрана во время задачи уходят выбранному ИИ. Закройте то, что показывать нельзя.
-- Задачи расходуют лимит подписки. Вход по подписке рассчитан на личное использование: перед раздачей программы другим сверьтесь с условиями Anthropic и OpenAI.
-
-Панель сама подстраивается под светлую и тёмную тему Windows. Шрифт Onest, лицензия OFL (`downdraft/fonts/OFL.txt`).
-
-Журнал: `%APPDATA%\Downdraft\downdraft.log`.
-
-Код под лицензией MIT. Движок голоса Piper ставится отдельно, под GPL-3.0.
-
-by lozanovvv_
+<p align="right"><sub>by lozanovvv_</sub></p>
