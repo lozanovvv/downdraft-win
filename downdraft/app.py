@@ -1,0 +1,630 @@
+"""Сборка всех частей."""
+import sys
+import threading
+import time
+import webbrowser
+
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit, QMessageBox
+
+from . import config, eyes, fast, keys, setup, ui, win
+# by lozanovvv_
+from .api_engine import SITES
+from .brain import Brain, quiet_children
+from .config import log
+from .ears import Ears
+from .hands import Hands
+from .mouth import Mouth
+
+MAC = sys.platform == "darwin"
+if MAC:
+    from .mac_hooks import Hooks
+# by lozanovvv_
+else:
+    from .hooks import Hooks
+
+
+class App(QObject):
+    # сигналы переносят события из рабочих потоков в поток интерфейса
+    s_partial = Signal(str, str)
+    s_final = Signal(str)
+    s_level = Signal(float)
+    s_status = Signal(str)
+    # by lozanovvv_
+    s_ready = Signal()
+    s_state = Signal(str, str)
+    s_reply = Signal(str, bool)
+    s_marks = Signal(list)
+    s_move = Signal(int, int)
+    s_click = Signal(int, int)
+    s_ask = Signal(str)
+    s_ask_end = Signal()
+    s_hotkey = Signal()
+    s_stop = Signal()
+    # by lozanovvv_
+    s_talk = Signal(bool)
+    s_models = Signal(dict)
+    s_voice = Signal(float)
+    s_switch = Signal(str)
+
+    def __init__(self, hidden=False):
+        super().__init__()
+        self.cfg = config.Config()
+        self.panel, self.overlay = ui.Panel(), ui.Overlay()
+        self._stream()
+        # by lozanovvv_
+        self.panel.by_button = self.cfg["talk"] == "button"
+        self.panel.free = self.cfg["allow_all"]
+        self.talk_from = 0.0        # когда нажали кнопку разговора
+        self.one_phrase = False     # короткое нажатие: слушаем одну фразу
+        self.owed = False           # фраза по кнопке ещё распознаётся
+        self.answer, self.answer_ready = False, threading.Event()
+        self.asking = False
+        self.last_use = time.monotonic()
+        self.voice_ready = False
+        self.words = []             # прошлый вариант распознанной фразы
+        # by lozanovvv_
+        self.handled = ""           # простая команда, выполненная до конца фразы
+        eyes.start()
+        eyes.watch()
+        threading.Thread(target=win.load_apps, daemon=True).start()
+        self.hands = Hands(self.cfg, self._confirm, self.s_move.emit, self.s_click.emit)
+        self.brain = Brain(self.cfg, self.hands, self.s_state.emit, self.s_reply.emit,
+                           self.s_marks.emit, self.s_models.emit, self.s_switch.emit)
+        self.ears = Ears(self.cfg, self.s_partial.emit, self.s_final.emit, self.s_level.emit,
+                         self.s_status.emit, self.s_ready.emit)
+        self.mouth = Mouth(self.cfg, self.s_voice.emit, self.s_status.emit,
+                           # by lozanovvv_
+                           lambda: self.ears.phrase.active)
+        self.ears.deaf = self.mouth.deaf
+        self.told = ""              # ответ, озвученный до конца задачи
+        self.ears.rec.words = self._open_names
+        mics = self._mics()
+        self.tray = ui.Tray(self.cfg, mics)
+        self.panel.settings(self.cfg, mics)
+        self._wire()
+        self.tray.show()
+        self.brain.start()
+        # by lozanovvv_
+        self.ears.start()
+        self.mouth.start()
+        self.hooks = Hooks(self.hands, self.s_hotkey.emit, self.s_stop.emit,
+                           self.s_talk.emit)
+        problem = self.hooks.start(self.cfg["hotkey"])
+        try:
+            config.set_autostart(self.cfg["autostart"])
+        except OSError as e:
+            log.warning("autostart: %s", e)
+        self.idle = QTimer(self, interval=10_000, timeout=self._idle)
+        # by lozanovvv_
+        self.idle.start()
+        if problem:
+            self.panel.say(problem)
+        if not hidden or problem:
+            self.panel.appear()
+        if not hidden and self.cfg["talk"] == "open":
+            self._mic_on()
+
+    @staticmethod
+    def _mics():
+        # by lozanovvv_
+        try:
+            import sounddevice as sd
+            api = sd.default.hostapi
+            return [(i, d["name"]) for i, d in enumerate(sd.query_devices())
+                    if d["max_input_channels"] > 0 and d["hostapi"] == api]
+        except Exception as e:
+            log.warning("microphones: %r", e)
+            return []
+
+    @staticmethod
+    # by lozanovvv_
+    def _open_names():
+        """Имена открытых программ помогают расслышать их в речи."""
+        names = []
+        for w in win.app_windows()[:12]:
+            name = win.exe_name(w.pid).removesuffix(".exe").replace("_", " ").title()
+            if name and name.isascii() and name not in names:
+                names.append(name)
+        return ", ".join(names[:8])
+
+    def _wire(self):
+        # by lozanovvv_
+        p = self.panel
+        self.s_partial.connect(self._partial)
+        self.s_final.connect(self._heard)
+        self.s_level.connect(lambda v: setattr(p, "level", v))
+        self.s_voice.connect(lambda v: setattr(p, "voice", v))
+        p.quiet.connect(self.mouth.hush)
+        self.s_switch.connect(self._switched)
+        self.s_status.connect(self._status)
+        self.s_ready.connect(self._ready)
+        self.s_state.connect(self._state)
+        # by lozanovvv_
+        self.s_reply.connect(self._reply)
+        self.s_marks.connect(self.overlay.show_marks)
+        self.s_move.connect(self.overlay.cursor_at)
+        self.s_click.connect(self.overlay.click_at)
+        self.s_ask.connect(self._ask)
+        self.s_ask_end.connect(self._ask_end)
+        self.s_hotkey.connect(self._toggle)
+        self.s_stop.connect(self._stop)
+        self.s_talk.connect(self._talk)
+        self.s_models.connect(self.panel.set_models)
+        # by lozanovvv_
+        self.s_models.connect(self.tray.set_models)
+        p.talk.connect(self._talk)
+        p.stop.connect(self._stop)
+        p.mic.connect(self._mic_toggle)
+        p.closed.connect(self._hide)
+        p.answered.connect(self._answered)
+        p.changed.connect(self._setting)
+        p.sign_in.connect(self._sign_in)
+        self.tray.changed.connect(self._setting)
+        self.tray.open_panel.connect(self._show)
+        # by lozanovvv_
+        self.tray.write.connect(self._write)
+        self.tray.show_log.connect(lambda: win.open_file(config.BASE / "downdraft.log"))
+        self.tray.sign_in.connect(self._sign_in)
+        self.tray.leave.connect(self._quit)
+
+    # --- микрофон и панель ---
+    def _show(self):
+        self.last_use = time.monotonic()
+        self.panel.appear()
+        if self.cfg["talk"] == "open":
+            # by lozanovvv_
+            self._mic_on()
+
+    def _toggle(self):
+        if self.panel.isVisible() and (self.ears.listening.is_set()
+                                       or self.cfg["talk"] == "button"):
+            self._hide()
+        else:
+            self._show()
+
+    def _hide(self):
+        # by lozanovvv_
+        self._stop()
+        self.ears.close()
+        self.panel.hide()
+        self.overlay.clear()
+        self._look_state()
+
+    def _mic_on(self):
+        if self.ears.failed:
+            self.panel.say(f"Голос недоступен: {self.ears.failed}. Команды можно печатать.")
+            return
+        # by lozanovvv_
+        try:
+            self.ears.open()
+        except Exception as e:
+            log.warning("microphone: %r", e)
+            self.panel.say("Микрофон недоступен. Проверьте настройки системы, Privacy & Security, "
+                           "Microphone. Команды можно печатать.")
+        self._look_state()
+
+    # --- разговор по кнопке ---
+    def _talk(self, down):
+        # by lozanovvv_
+        if self.cfg["talk"] != "button":
+            return
+        self.last_use = time.monotonic()
+        if down:
+            self.mouth.hush()
+            if not self.voice_ready:
+                self.panel.appear()
+                self.panel.say(self.ears.failed or "Голос ещё загружается, подождите.")
+                return
+            self.talk_from = time.monotonic()
+            # by lozanovvv_
+            self.one_phrase = False
+            self.owed = True
+            self.ears.phrase.hold = True
+            self.panel.appear()
+            self._mic_on()
+            self._pace(speaking=True)
+        elif self.ears.listening.is_set():
+            if time.monotonic() - self.talk_from < 0.35:
+                self.one_phrase = True          # нажал и отпустил: ждём одну фразу
+                self.ears.phrase.hold = False
+                # by lozanovvv_
+                began = self.talk_from
+                QTimer.singleShot(7000, lambda: self._no_speech(began))
+            else:
+                self.ears.finish()
+                self._look_state()
+
+    def _no_speech(self, began):
+        if self.one_phrase and self.talk_from == began and not self.ears.phrase.active:
+            self._phrase_over()
+
+    # by lozanovvv_
+    def _phrase_over(self):
+        self.one_phrase = self.owed = False
+        self.ears.close()
+        self._look_state()
+
+    def _mic_toggle(self):
+        if self.ears.listening.is_set():
+            self.ears.close()
+            self._look_state()
+        else:
+            # by lozanovvv_
+            self._mic_on()
+
+    def _ready(self):
+        self.voice_ready = True
+        self._look_state()
+
+    def _look_state(self):
+        on = self.ears.listening.is_set()
+        state = "ask" if self.asking else "work" if self.brain.busy else \
+            "load" if on and not self.voice_ready else "listen" if on else "off"
+        # by lozanovvv_
+        self.panel.set_state(state)
+        self.panel.set_mic(on)
+        self._pace()
+        self.panel.set_busy(self.brain.busy or self.asking)
+
+    def _pace(self, speaking=False):
+        """Частота наблюдения: полная в работе, малая в ожидании, ноль без микрофона."""
+        busy = self.brain.busy or self.asking or speaking
+        eyes.watcher.set_rate(15 if busy else 3 if self.ears.listening.is_set() else 0)
+
+    # by lozanovvv_
+    def _idle(self):
+        limit = self.cfg["mic_idle_minutes"] * 60
+        if self.brain.busy or self.asking:
+            self.last_use = time.monotonic()
+        elif self.ears.listening.is_set() and time.monotonic() - self.last_use > limit:
+            self._hide()
+
+    def _status(self, text):
+        """Модель речи грузится молча, текст нужен только при первой долгой загрузке."""
+        if text.startswith("Загружаю"):
+            # by lozanovvv_
+            QTimer.singleShot(12_000, lambda: self.voice_ready or self.ears.failed
+                              or self.panel.say(text, about_settings=True))
+        else:
+            self.panel.say(text, about_settings=True)
+
+    # --- команды ---
+    def _partial(self, text, kind):
+        """Фраза ещё звучит. Начинаем то, что уже ясно."""
+        if self.asking or not (self.ears.listening.is_set() or self.owed):
+            return
+        # by lozanovvv_
+        self.last_use = time.monotonic()
+        self._pace(speaking=True)
+        short = fast.normal(text)
+        if fast.STOP.match(short):
+            self._stop()
+            self.handled = short
+            return
+        if self.brain.busy:
+            return
+        words = text.split()
+        # by lozanovvv_
+        if kind == "pause":
+            if fast.tap(text):          # «нажми Т… и напиши»: лишняя буква попала бы в чат
+                return
+            action = fast.plan(text)
+            if action:
+                self.handled = short
+                threading.Thread(target=self._quick, args=(action,), daemon=True).start()
+            elif len(words) > 1:
+                self.brain.hear(text, "pause")
+            return
+        # by lozanovvv_
+        # начало считаем надёжным, когда два варианта подряд совпали
+        n = 0
+        while n < min(len(words), len(self.words)) and \
+                fast.normal(words[n]) == fast.normal(self.words[n]):
+            n += 1
+        self.words = words
+        if n >= 3:
+            self.brain.hear(" ".join(words[:n]), "mid")
+
+    def _heard(self, text):
+        # by lozanovvv_
+        self.words = []
+        QTimer.singleShot(400, self._pace)
+        done, self.handled = self.handled, ""
+        wanted = self.ears.listening.is_set() or self.owed
+        if self.cfg["talk"] == "button":
+            if self.one_phrase:
+                self._phrase_over()
+            self.owed = self.ears.listening.is_set()
+        if self.brain.awaiting:
+            self.brain.hear(text, "final")
+        # by lozanovvv_
+        elif text and wanted and fast.normal(text) != done:
+            self._command(text)
+
+    def _write(self):
+        """Запасной путь без микрофона: окно ввода по запросу из трея."""
+        text, ok = QInputDialog.getText(None, "Downdraft", "Что сделать?")
+        if ok and text.strip():
+            self._command(text.strip())
+
+    def _command(self, text):
+        # by lozanovvv_
+        self.last_use = time.monotonic()
+        self.mouth.hush()
+        short = fast.normal(text)
+        if self.asking and (fast.YES.match(short) or fast.NO.match(short)):
+            self._answered(bool(fast.YES.match(short)))
+            return
+        if fast.STOP.match(short):
+            self._stop()
+            return
+        self.overlay.clear()
+        # by lozanovvv_
+        if self.asking:             # новые слова вместо ответа: это не «да»
+            self._ask_cancel()
+        action = None if self.brain.busy else fast.plan(text)
+        if action:
+            threading.Thread(target=self._quick, args=(action,), daemon=True).start()
+        else:
+            self.brain.hear(text, "final")
+
+    def _quick(self, action):
+        try:
+            # by lozanovvv_
+            action()
+        except Exception as e:
+            log.info("fast command failed: %r", e)
+            self.s_reply.emit(f"Не выполнено: {e}", True)
+
+    def _stop(self):
+        self.mouth.hush()
+        self.brain.stop()
+        self._ask_cancel()
+        self.overlay.clear()
+        # by lozanovvv_
+        QTimer.singleShot(300, self._look_state)
+
+    # --- Клод ---
+    def _state(self, state, text):
+        if state == "error":
+            self.panel.say(text)
+            self.panel.appear()
+            self.mouth.say(text)
+        self._look_state()
+
+    # by lozanovvv_
+    def _reply(self, text, final):
+        self.last_use = time.monotonic()
+        self.panel.say(text)
+        if not final or text != self.told:      # ранний ответ второй раз не звучит
+            self.mouth.say(text)
+        self.told = "" if final else text
+
+    # --- подтверждение ---
+    def _confirm(self, question):
+        """Вызывается из потока рук и ждёт ответа до двух минут."""
+        # by lozanovvv_
+        self.answer = False
+        self.answer_ready.clear()
+        self.s_ask.emit(question)
+        end = time.monotonic() + 120
+        while not self.answer_ready.wait(0.05):
+            if self.hands.cancel.is_set() or time.monotonic() > end:
+                break
+        ok = self.answer and not self.hands.cancel.is_set()
+        self.s_ask_end.emit()
+        return ok
+    # by lozanovvv_
+
+    def _ask(self, question):
+        self.asking = True
+        self.panel.ask(question)
+        self.mouth.say(question)
+        self.panel.appear()
+        self._look_state()
+
+    def _answered(self, ok):
+        self.mouth.hush()
+        # by lozanovvv_
+        if self.asking:
+            self.answer = ok
+            self.answer_ready.set()
+
+    def _ask_cancel(self):
+        self.answer = False
+        self.answer_ready.set()
+
+    def _ask_end(self):
+        self.asking = False
+        # by lozanovvv_
+        self.panel.end_ask()
+        self._look_state()
+
+    # --- настройки ---
+    def _allow_all(self, on):
+        """Включается только после ясного «да» человека."""
+        if on:
+            box = QMessageBox(QMessageBox.Warning, "Downdraft",
+                              "Агент перестанет спрашивать перед отправкой, удалением, "
+                              "установкой и выдачей доступа. Ошибка распознавания тоже будет "
+                              # by lozanovvv_
+                              "выполнена сразу.\n\nОплату он по-прежнему подтверждает, "
+                              "пароли не вводит.\n\nВключить «Всё разрешать»?")
+            yes = box.addButton("Включить", QMessageBox.AcceptRole)
+            box.setDefaultButton(box.addButton("Отмена", QMessageBox.RejectRole))
+            box.setWindowFlag(Qt.WindowStaysOnTopHint)
+            box.exec()
+            on = box.clickedButton() is yes
+        self.cfg["allow_all"] = self.panel.free = on
+        self.cfg.save()
+        self._shown()
+    # by lozanovvv_
+
+    def _shown(self):
+        """Трей и плашка настроек показывают одно и то же."""
+        self.tray.sync()
+        if self.panel.sheet:
+            self.panel.fill()
+        self.panel.update()
+
+    def _switched(self, text):
+        """Лимит кончился, работу подхватил запасной ИИ."""
+        # by lozanovvv_
+        self.panel.say(text)
+        self.mouth.say(text)
+
+    def _ask_key(self, name):
+        """Ключ вводит человек в отдельном окне. В журнал и в файлы он не попадает."""
+        site = SITES[name]
+        if not site["page"] or keys.get(name):
+            return True
+        webbrowser.open(site["page"])
+        value, ok = QInputDialog.getText(
+            # by lozanovvv_
+            None, "Downdraft", f"Ключ {site['title']}. Страница, где он создаётся, открыта в "
+            "браузере.\n\nСнимки экрана будут уходить в этот сервис. На бесплатных условиях "
+            "он может\nиспользовать их для улучшения своих продуктов.", QLineEdit.Password)
+        if ok and value.strip():
+            keys.put(name, value.strip())
+            return True
+        return False
+
+    def _backup(self, name):
+        """Включает или убирает запасной ИИ."""
+        # by lozanovvv_
+        spare = list(self.cfg["backup"])
+        if name in spare:
+            spare.remove(name)
+        else:
+            if name in SITES and not self._ask_key(name):
+                self._shown()
+                return
+            spare.append(name)
+            threading.Thread(target=self._prepare, args=(name,), daemon=True).start()
+        self.cfg["backup"] = spare
+        # by lozanovvv_
+        self.cfg.save()
+        self._shown()
+
+    def _prepare(self, name):
+        try:
+            if not setup.installed(name):
+                self.s_status.emit(f"Скачиваю {setup.NAMES[name]}. Это займёт несколько минут.")
+                setup.install(name)
+                self.s_status.emit(f"{setup.NAMES[name]} установлен. Для входа выберите его в "
+                                   "строке «Мозг» и нажмите «Войти».")
+        # by lozanovvv_
+        except Exception as e:
+            log.exception("install %s", name)
+            self.s_state.emit("error", f"Не удалось установить {setup.NAMES[name]}: {e}")
+
+    def _setting(self, key, value):
+        if key == "backup":
+            self._backup(value)
+            return
+        if key == "engine" and value in SITES and not self._ask_key(value):
+            self._shown()
+            # by lozanovvv_
+            return
+        if key == "allow_all":
+            self._allow_all(value)
+            return
+        self.cfg[key] = value
+        self.cfg.save()
+        self._shown()
+        if key == "engine":
+            threading.Thread(target=self._switch, args=(value,), daemon=True).start()
+        elif key == "talk":
+            # by lozanovvv_
+            self.panel.by_button = value == "button"
+            self.one_phrase = self.owed = self.ears.phrase.hold = False
+            self.ears.close()
+            if value == "open" and self.panel.isVisible():
+                self._mic_on()
+            self._look_state()
+            if value == "button":
+                self.panel.appear()
+                self.panel.say(f"Говорить по кнопке: {ui.key_name(self.cfg['talk_key'])} или кружок. "
+                               "Держите, пока говорите, или нажмите один раз на одну фразу.",
+                               # by lozanovvv_
+                               about_settings=True)
+        elif key == "on_stream":
+            self._stream()
+        elif key in ("mode", "think"):
+            self.brain.reload()
+        elif key == "hearing":
+            self.ears.retune()
+        elif key == "voice":
+            self.mouth.choose()
+        elif key == "autostart":
+            # by lozanovvv_
+            config.set_autostart(value)
+        elif key == "microphone" and self.ears.listening.is_set():
+            self.ears.close()
+            self._mic_on()
+
+    def _stream(self):
+        for w in (self.panel, self.overlay):
+            ui.on_stream(w, self.cfg["on_stream"])
+
+    def _sign_in(self):
+        # by lozanovvv_
+        self.panel.appear()
+        name = self.cfg["engine"]
+        if name in SITES:           # здесь вход это ключ: спрашиваем новый
+            keys.drop(name)
+            if self._ask_key(name):
+                self.brain.login()
+            return
+        self.panel.say("Открываю вход в браузере. Подтвердите его под своим аккаунтом.")
+        self.brain.login()
+
+    # by lozanovvv_
+    def _switch(self, engine):
+        """Новый «мозг»: при первом выборе его нужно скачать."""
+        name = setup.NAMES[engine]
+        try:
+            if not setup.installed(engine):
+                self.s_status.emit(f"Скачиваю {name}. Это займёт несколько минут.")
+                setup.install(engine)
+            self.s_status.emit(f"Теперь думает {name}.")
+        except Exception as e:
+            log.exception("install %s", engine)
+            # by lozanovvv_
+            self.s_state.emit("error", f"Не удалось установить {name}: {e}")
+            return
+        self.brain.reload()
+
+    def _quit(self):
+        self.brain.stop()
+        self.ears.close()
+        self.tray.hide()
+        QTimer.singleShot(200, QApplication.quit)
+
+# by lozanovvv_
+
+def main():
+    config.setup_logging()
+    win.dpi_aware()
+    quiet_children()
+    lock = win.alone()
+    if lock is None:
+        win.alert("Downdraft уже запущен. Значок находится "
+                  + ("в строке меню." if MAC else "в трее."))
+        return 0
+    # by lozanovvv_
+    qt = QApplication(sys.argv)
+    qt.setApplicationName("Downdraft")
+    qt.setWindowIcon(ui.icon())
+    qt.setQuitOnLastWindowClosed(False)
+    if MAC:
+        win.no_dock_icon()
+        missing = win.permissions()
+        if missing:
+            log.warning("missing permissions: %s", missing)
+    app = App(hidden="--hidden" in sys.argv)
+    # by lozanovvv_
+    code = qt.exec()
+    del app, lock
+    return code
