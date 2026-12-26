@@ -8,7 +8,6 @@ import random
 import sys
 import time
 from pathlib import Path
-# by lozanovvv_
 
 import numpy as np
 from PySide6.QtCore import (QEasingCurve, QPointF, QRectF, Qt, QTimer, QVariantAnimation,
@@ -19,7 +18,6 @@ from PySide6.QtGui import (QAction, QActionGroup, QColor, QCursor, QFont, QFontD
 from PySide6.QtWidgets import (QAbstractButton, QApplication, QMenu,
                                QSystemTrayIcon, QWidget)
 
-# by lozanovvv_
 from . import eyes
 from .words import tr
 
@@ -30,7 +28,6 @@ DARK = {"face": "#17222b", "edge": "#33434f", "ink": "#f1f5f6", "soft": "#93a5b1
         "hover": "#24323d", "line": "#2a3945", "solid": "#f1f5f6", "on_solid": "#13212c",
         "shade": 120}
 SOCK = "#ffc83d"            # жёлтый ветроуказателя: виден на любом фоне
-# by lozanovvv_
 DOT, OPEN, EDGE = 44, 372, 30      # индикатор, раскрытая плашка и поле под тень
 ROOM = 540                         # запас окна вниз; пустое место пропускает щелчки
 SHEET, ROW, FIT = 316, 32, 13       # настройки: ширина, высота строки, строк на странице
@@ -41,18 +38,19 @@ BRAINS = [("claude", "Claude"), ("codex", "Codex (ChatGPT)"), ("gemini", "Gemini
           ("deepseek", "DeepSeek, платно"), ("grok", "Grok, платно"), ("qwen", "Qwen, платно"),
           ("kimi", "Kimi, платно"), ("glm", "GLM, платно"), ("mistral", "Mistral, платно"),
           ("openrouter", "OpenRouter"), ("ollama", "Ollama, на этом ПК")]
-# by lozanovvv_
+BIG = {"claude", "codex", "gemini"}     # остальные лежат в «Другие»
+ACCESS = [("plan", "По подписке"), ("api", "По API-ключу, платно")]
 # Одни и те же настройки показывают и кружок, и трей.
 CHOICES = [
     ("talk", "Разговор", [("open", "Слушать всегда"), ("button", "Говорить по кнопке")]),
     ("talk_key", "Кнопка разговора", [("f8", "F8"), ("f9", "F9"),
                                       ("mouse4", "Мышь, «назад»"), ("mouse5", "Мышь, «вперёд»"),
                                       *([("ropt", "Правый Option")] if MAC else [])]),
-    ("engine", "Мозг", BRAINS), ("backup", "Запасные ИИ", BRAINS),
+    ("engine", "Мозг", BRAINS), ("claude_access", "Подключение", ACCESS),
+    ("codex_access", "Подключение", ACCESS), ("backup", "Запасные ИИ", BRAINS),
     ("mode", "Модель", [("fast", "Быстрая"), ("normal", "Обычная"), ("smart", "Самая умная")]),
     ("think", "Как думает", [("auto", "Автоматически"), ("off", "Отвечает сразу"),
                              ("some", "Недолго думает"), ("deep", "Думает тщательно")]),
-    # by lozanovvv_
     ("language", "Язык речи", [("auto", "Русский и английский"), ("ru", "Русский"),
                                ("en", "Английский")]),
     ("hearing", "Распознавание", [("fast", "Быстрое"), ("exact", "Точное"),
@@ -63,7 +61,6 @@ CHOICES = [
     ("interface", "Язык программы", [("ru", "Русский"), ("en", "English")]),
     ("pace", "Скорость курсора", [("slow", "Медленно"), ("normal", "Обычно"),
                                   ("fast", "Мгновенно")]),
-    # by lozanovvv_
     ("microphone", "Микрофон", [(None, "Системный")]),
 ]
 SWITCHES = [("allow_all", "Всё разрешать"),
@@ -74,7 +71,6 @@ SWITCHES = [("allow_all", "Всё разрешать"),
 MORE = {"interface", "language", "pace", "microphone", "autostart", "on_stream", "updates"}
 
 
-# by lozanovvv_
 def key_name(key):
     return tr(next(dict(o)[key] for k, _, o in CHOICES if k == "talk_key"))
 
@@ -85,7 +81,6 @@ def ratio(screen):
 
 
 def choices(mics):
-    # by lozanovvv_
     return [(k, title, options + mics if k == "microphone" else options)
             for k, title, options in CHOICES]
 
@@ -96,7 +91,6 @@ def named(names):
     return [(v, f"{label}, {names[v]}" if names.get(v) else label) for v, label in plain]
 
 
-# by lozanovvv_
 def load_fonts():
     global _family
     for f in sorted((Path(__file__).parent / "fonts").glob("*.ttf")):
@@ -107,7 +101,6 @@ def load_fonts():
 
 
 def font(px, weight=QFont.Normal):
-    # by lozanovvv_
     f = QFont(_family)
     f.setPixelSize(px)
     f.setWeight(weight)
@@ -118,7 +111,6 @@ def font(px, weight=QFont.Normal):
 def theme():
     dark = QApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
     return DARK if dark else LIGHT
-# by lozanovvv_
 
 
 def alpha(color, a):
@@ -129,7 +121,6 @@ def alpha(color, a):
 
 def dress_menu(menu):
     t = theme()
-    # by lozanovvv_
     menu.setWindowFlags(menu.windowFlags() | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
     menu.setAttribute(Qt.WA_TranslucentBackground)
     menu.setStyleSheet(
@@ -140,7 +131,6 @@ def dress_menu(menu):
         f"QMenu::item:checked {{ font-weight: 600; }}"
         f"QMenu::separator {{ height: 1px; background: {t['line']}; margin: 6px 12px; }}")
 
-# by lozanovvv_
 
 # ---------- небо ----------
 
@@ -151,7 +141,6 @@ def _clouds(size, seed, cover, power):
     fx = np.fft.fftfreq(size)[None, :] * 2.1
     r = np.hypot(fx, fy)
     r[0, 0] = 1
-    # by lozanovvv_
     spectrum = np.fft.fft2(rng.normal(size=(size, size))) / r ** power
     spectrum[0, 0] = 0
     n = np.real(np.fft.ifft2(spectrum))
@@ -162,7 +151,6 @@ def _clouds(size, seed, cover, power):
     lit = np.clip(0.55 + 1.6 * (density - np.roll(density, (-size // 22, size // 30), (0, 1))),
                   0, 1)[..., None]
     warm, cool = np.array([255, 243, 228]), np.array([196, 142, 152])
-    # by lozanovvv_
     rgb = warm * lit + cool * (1 - lit)
     a = (density * 0.96)[..., None]
     px = np.concatenate([rgb * a, a * 255], axis=2).astype(np.uint8).copy()
@@ -173,7 +161,6 @@ class Sky:
     """Иллюминатор. Рисуется в любом размере: в панели и на значке."""
     far = near = None
 
-    # by lozanovvv_
     def __init__(self):
         if Sky.far is None:
             Sky.far = _clouds(256, 11, 0.15, 1.7)
@@ -184,7 +171,6 @@ class Sky:
     def paint(self, p, c, r, dim=0.0):
         disc = QPainterPath()
         disc.addEllipse(c, r, r)
-        # by lozanovvv_
         p.save()
         p.setClipPath(disc)
         air = QLinearGradient(c.x(), c.y() - r, c.x(), c.y() + r)
@@ -195,7 +181,6 @@ class Sky:
         p.setRenderHint(QPainter.SmoothPixmapTransform)
         for tex, scale, pace, op in ((Sky.far, 2.5, 0.45, 0.75), (Sky.near, 3.6, 1.0, 1.0)):
             side = r * scale
-            # by lozanovvv_
             x = c.x() - r - (self.drift * pace * r * 0.05) % side
             y = c.y() - r - (self.fall * pace * r * 1.5) % side
             p.setOpacity(op)
@@ -206,7 +191,6 @@ class Sky:
         # стекло: тень по краю, мягкий блик сверху
         rim = QRadialGradient(c, r)
         rim.setColorAt(0.72, QColor(10, 30, 45, 0))
-        # by lozanovvv_
         rim.setColorAt(1.0, QColor(10, 30, 45, 105))
         p.fillPath(disc, rim)
         gloss = QRadialGradient(QPointF(c.x() - r * 0.32, c.y() - r * 0.62), r * 0.75)
@@ -217,7 +201,6 @@ class Sky:
             p.fillPath(disc, alpha("#8b979e", dim))
         p.restore()
         p.setBrush(Qt.NoBrush)
-        # by lozanovvv_
         p.setPen(QPen(QColor(255, 255, 255, 90), max(1.0, r * 0.045)))
         p.drawEllipse(c, r - r * 0.03, r - r * 0.03)
 
@@ -228,7 +211,6 @@ def icon():
         pm = QPixmap(size, size)
         pm.fill(Qt.transparent)
         p = QPainter(pm)
-        # by lozanovvv_
         p.setRenderHint(QPainter.Antialiasing)
         sky = Sky()
         sky.fall = 0.35
@@ -239,7 +221,6 @@ def icon():
         p.translate(size * 0.36, size * 0.33)
         p.drawPath(pointer(size * 0.42))
         p.end()
-        # by lozanovvv_
         ico.addPixmap(pm)
     return ico
 
@@ -250,7 +231,6 @@ def pointer(s):
     path.quadTo(0, 0, 0.10 * s, 0.03 * s)
     path.lineTo(0.90 * s, 0.34 * s)
     path.quadTo(1.0 * s, 0.39 * s, 0.90 * s, 0.45 * s)
-    # by lozanovvv_
     path.lineTo(0.57 * s, 0.57 * s)
     path.lineTo(0.45 * s, 0.90 * s)
     path.quadTo(0.39 * s, 1.0 * s, 0.34 * s, 0.90 * s)
@@ -261,7 +241,6 @@ def pointer(s):
 # ---------- элементы панели ----------
 
 class Glyph(QAbstractButton):
-    # by lozanovvv_
     """Круглая кнопка со значком."""
 
     def __init__(self, parent, kind, tip, solid=False):
@@ -272,7 +251,6 @@ class Glyph(QAbstractButton):
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip(tip)
         self.setAccessibleName(tip)
-    # by lozanovvv_
 
     def set_kind(self, kind, tip):
         tip = tr(tip)
@@ -283,7 +261,6 @@ class Glyph(QAbstractButton):
 
     def enterEvent(self, e):
         self.update()
-    # by lozanovvv_
 
     leaveEvent = enterEvent
 
@@ -294,7 +271,6 @@ class Glyph(QAbstractButton):
         r = QRectF(self.rect()).adjusted(2, 2, -2, -2)
         p.setPen(QPen(QColor(SOCK), 2) if self.hasFocus() else Qt.NoPen)
         if self.solid:
-            # by lozanovvv_
             p.setBrush(alpha(t["solid"], 0.82 if self.underMouse() else 1))
         else:
             p.setBrush(QColor(t["hover"]) if self.underMouse() or self.isDown() else Qt.NoBrush)
@@ -305,7 +281,6 @@ class Glyph(QAbstractButton):
         p.translate(17, 17)
         if self.kind in ("mic", "mute"):
             if self.kind == "mute":
-                # by lozanovvv_
                 p.setOpacity(0.55)
             p.drawRoundedRect(QRectF(-2.9, -8.2, 5.8, 10.6), 2.9, 2.9)
             p.drawArc(QRectF(-6, -5.4, 12, 11), 200 * 16, 140 * 16)
@@ -316,7 +291,6 @@ class Glyph(QAbstractButton):
                 p.drawLine(QPointF(-7, -7), QPointF(7, 7))
                 p.setPen(QPen(ink, 1.7, Qt.SolidLine, Qt.RoundCap))
                 p.drawLine(QPointF(-7, -7), QPointF(7, 7))
-        # by lozanovvv_
         elif self.kind == "stop":
             p.setPen(Qt.NoPen)
             p.setBrush(ink)
@@ -327,7 +301,6 @@ class Glyph(QAbstractButton):
             p.drawPolyline(QPolygonF([QPointF(-5.2, -2.4), QPointF(0, 2.8), QPointF(5.2, -2.4)]))
         elif self.kind == "back":
             p.drawPolyline(QPolygonF([QPointF(2.4, -5.2), QPointF(-2.8, 0), QPointF(2.4, 5.2)]))
-# by lozanovvv_
 
 
 class Word(QAbstractButton):
@@ -338,7 +311,6 @@ class Word(QAbstractButton):
         self.solid, self.source = solid, text
         self.setCursor(Qt.PointingHandCursor)
         self.retitle()
-    # by lozanovvv_
 
     def retitle(self, source=None):
         text = tr(source or self.source)
@@ -349,7 +321,6 @@ class Word(QAbstractButton):
     def enterEvent(self, e):
         self.update()
 
-    # by lozanovvv_
     leaveEvent = enterEvent
 
     def paintEvent(self, _):
@@ -360,7 +331,6 @@ class Word(QAbstractButton):
         p.setPen(QPen(QColor(SOCK), 2) if self.hasFocus() else Qt.NoPen)
         over = self.underMouse()
         p.setBrush(alpha(t["solid"], 0.82 if over else 1) if self.solid
-                   # by lozanovvv_
                    else QColor(t["line"] if over else t["hover"]))
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
         p.setFont(font(14, QFont.DemiBold))
@@ -371,7 +341,6 @@ class Word(QAbstractButton):
 class Row(QAbstractButton):
     """Строка настроек: значение справа, переключатель или вариант с галочкой."""
 
-    # by lozanovvv_
     def __init__(self, parent, title, value="", switch=None, picked=None, warn=False):
         super().__init__(parent)
         title, value = tr(title), tr(value)
@@ -382,7 +351,6 @@ class Row(QAbstractButton):
         state = value if switch is None else tr("включено" if switch else "выключено")
         if picked is not None:
             state = tr("выбрано") if picked else ""
-        # by lozanovvv_
         self.setAccessibleName(f"{title}: {state}" if state else title)
 
     def enterEvent(self, e):
@@ -393,7 +361,6 @@ class Row(QAbstractButton):
     def paintEvent(self, _):
         t = theme()
         p = QPainter(self)
-        # by lozanovvv_
         p.setRenderHint(QPainter.Antialiasing)
         if self.underMouse():
             p.setPen(Qt.NoPen)
@@ -404,7 +371,6 @@ class Row(QAbstractButton):
         fm = QFontMetricsF(f)
         p.setFont(f)
         p.setPen(QColor(t["ink"]))
-        # by lozanovvv_
         left = Qt.AlignVCenter | Qt.AlignLeft
         if self.switch is not None:
             p.drawText(inner, left, self.title)
@@ -415,7 +381,6 @@ class Row(QAbstractButton):
             p.drawRoundedRect(track, 10, 10)
             knob = track.right() - 10 if self.switch else track.left() + 10
             p.setBrush(QColor("#13212c" if self.warn and self.switch else
-                              # by lozanovvv_
                               t["on_solid"] if self.switch else t["face"]))
             p.drawEllipse(QPointF(knob, track.center().y()), 7, 7)
             return
@@ -426,7 +391,6 @@ class Row(QAbstractButton):
                 x, y = inner.right() - 12, inner.center().y()
                 p.drawPolyline(QPolygonF([QPointF(x, y), QPointF(x + 4, y + 4),
                                           QPointF(x + 11, y - 5)]))
-            # by lozanovvv_
             return
         p.drawText(inner, left, self.title)
         room = inner.width() - fm.horizontalAdvance(self.title) - 16
@@ -437,7 +401,6 @@ class Row(QAbstractButton):
 
 
 class Panel(QWidget):
-    # by lozanovvv_
     """Индикатор вверху экрана. В покое один иллюминатор; кнопки появляются под курсором,
     плашка с текстом только для подтверждения и ответа."""
     stop = Signal()
@@ -448,7 +411,6 @@ class Panel(QWidget):
     quiet = Signal()                # щелчок по кружку обрывает голос агента
     changed = Signal(str, object)   # настройка изменена под стрелочкой
     sign_in = Signal()
-    # by lozanovvv_
 
     def __init__(self):
         super().__init__(None, Qt.FramelessWindowHint | Qt.Tool | Qt.WindowStaysOnTopHint
@@ -459,7 +421,6 @@ class Panel(QWidget):
         self.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
         self.setWindowTitle("Downdraft")
         self.setFixedSize(OPEN + EDGE * 2, ROOM + EDGE * 2)
-        # by lozanovvv_
         self.sky = Sky()
         self.voice = 0.0            # громкость голоса агента
         self.state, self.level, self.wind, self.speed = "off", 0.0, 0.0, 0.0
@@ -470,7 +431,6 @@ class Panel(QWidget):
         self.first = 0              # прокрутка длинного списка
         self.rows = []
         self.asking = self.busy = self.near = False
-        # by lozanovvv_
         self.listening = True
         self.by_button = False      # «Говорить по кнопке»
         self.free = False           # «Всё разрешать»
@@ -481,7 +441,6 @@ class Panel(QWidget):
         self.shadow = None
         self._grab = None
         self._moved = False
-        # by lozanovvv_
         self._talking = False
 
         self.b_stop = Glyph(self, "stop", "Остановить", solid=True)
@@ -492,7 +451,6 @@ class Panel(QWidget):
         self.b_stop.clicked.connect(self.stop)
         self.b_mic.clicked.connect(self.mic)
         self.b_close.clicked.connect(self._arrow)
-        # by lozanovvv_
         self.hide_it.clicked.connect(self.closed)
         self.enter.clicked.connect(self.sign_in)
         self.yes.clicked.connect(lambda: self.answered.emit(True))
@@ -503,7 +461,6 @@ class Panel(QWidget):
         self.grow.setEndValue(1.0)
         self.grow.valueChanged.connect(self._grown)
         self.ink = QVariantAnimation(self, duration=240, easingCurve=QEasingCurve.OutCubic)
-        # by lozanovvv_
         self.ink.setStartValue(0.0)
         self.ink.setEndValue(1.0)
         self.ink.valueChanged.connect(self._inked)
@@ -514,7 +471,6 @@ class Panel(QWidget):
         QApplication.styleHints().colorSchemeChanged.connect(lambda _: self._retint())
         self.refresh()
 
-    # by lozanovvv_
     # --- раскладка ---
     @property
     def opened(self):
@@ -525,7 +481,6 @@ class Panel(QWidget):
         if not self.opened:
             if not self.by_button and (self.near or not self.listening):
                 out.append(self.b_mic)
-            # by lozanovvv_
             if self.near or self.sheet:
                 out.append(self.b_close)
         return out
@@ -536,7 +491,6 @@ class Panel(QWidget):
 
     def _text_box(self):
         width = OPEN - 52 - 18 - self._side()
-        # by lozanovvv_
         return QFontMetricsF(font(15, QFont.Medium)).boundingRect(
             QRectF(0, 0, width, 1000), Qt.TextWordWrap, self.text)
 
@@ -547,18 +501,17 @@ class Panel(QWidget):
     def set_models(self, names):
         self.choices = [(k, t, named(names) if k == "mode" else o) for k, t, o in self.choices]
         if self.sheet:
-            # by lozanovvv_
             self.fill()
 
     def _arrow(self):
         if self.sheet == "main":
             self.close_sheet()
         else:
-            self._open_sheet("more" if self.sheet in MORE else "main")
+            self._open_sheet(self.sheet[:-1] if (self.sheet or "").endswith("+") else
+                             "more" if self.sheet in MORE else "main")
 
     def _open_sheet(self, page):
         self.sheet, self.first = page, 0
-        # by lozanovvv_
         self.calm.stop()
         self.text = ""
         if page != "main":
@@ -569,7 +522,6 @@ class Panel(QWidget):
         self.fold.stop()
         self.sheet, self.note = None, ""
         self.fill()
-    # by lozanovvv_
 
     def retitle(self):
         """Язык программы сменился."""
@@ -580,7 +532,6 @@ class Panel(QWidget):
 
     def _pick(self, key, value):
         self.note = ""
-        # by lozanovvv_
         self.sheet, self.first = "more" if key in MORE else "main", 0
         self.changed.emit(key, value)
         self.fill()
@@ -591,18 +542,17 @@ class Panel(QWidget):
             row.hide()
             row.deleteLater()
         self.rows = []
-        # by lozanovvv_
         if self.sheet in ("main", "more"):
             for key, title, options in self.choices:
                 if (key in MORE) != (self.sheet == "more") \
-                        or key == "talk_key" and self.cfg["talk"] != "button":
+                        or key == "talk_key" and self.cfg["talk"] != "button" \
+                        or key.endswith("_access") and key != self.cfg["engine"] + "_access":
                     continue
                 if key == "backup":
                     spare = [n for n in self.cfg[key] if n != self.cfg["engine"]]
                     value = ", ".join(dict(options)[n].split(",")[0].split(" (")[0]
                                       for n in spare) or "Нет"
                 else:
-                    # by lozanovvv_
                     value = dict(options).get(self.cfg[key], "Не найден")
                 row = Row(self, title, value)
                 row.clicked.connect(lambda _=False, k=key: self._open_sheet(k))
@@ -613,40 +563,53 @@ class Panel(QWidget):
                 on = self.cfg[key]
                 row = Row(self, title, switch=on, warn=key == "allow_all")
                 row.clicked.connect(lambda _=False, k=key, v=not on: self._pick(k, v))
-                # by lozanovvv_
                 self.rows.append(row)
             if self.sheet == "main":
                 row = Row(self, "Ещё", "Язык, микрофон, запуск")
                 row.clicked.connect(lambda: self._open_sheet("more"))
                 self.rows.append(row)
-        elif self.sheet == "backup":    # можно выбрать несколько, порядок по времени выбора
-            options = next(o for k, _, o in self.choices if k == "backup")
-            for value, title in options:
-                if value == self.cfg["engine"]:
-                    continue
-                # by lozanovvv_
-                on = value in self.cfg["backup"]
-                place = self.cfg["backup"].index(value) + 1 if on else 0
-                row = Row(self, f"{place}. {title}" if on else title, switch=on)
-                row.clicked.connect(lambda _=False, v=value: self.changed.emit("backup", v))
-                self.rows.append(row)
         elif self.sheet:
-            options = next(o for k, _, o in self.choices if k == self.sheet)
-            self.first = max(0, min(self.first, len(options) - FIT))
-            for value, title in options[self.first:self.first + FIT]:
-                row = Row(self, title, picked=self.cfg[self.sheet] == value)
-                # by lozanovvv_
-                row.clicked.connect(lambda _=False, k=self.sheet, v=value: self._pick(k, v))
-                self.rows.append(row)
+            key = self.sheet.rstrip("+")
+            options = next(o for k, _, o in self.choices if k == key)
+            if key in ("engine", "backup"):
+                self._brains(key, options)
+            else:
+                self.first = max(0, min(self.first, len(options) - FIT))
+                for value, title in options[self.first:self.first + FIT]:
+                    row = Row(self, title, picked=self.cfg[key] == value)
+                    row.clicked.connect(lambda _=False, k=key, v=value: self._pick(k, v))
+                    self.rows.append(row)
         inside = self.sheet not in (None, "main")
         self.b_close.set_kind(*(("back", "Назад") if inside else ("close", "Свернуть настройки")
                                 if self.sheet else ("open", "Настройки")))
         self.refresh()
 
+    def _brains(self, key, options):
+        """Три главных ИИ, остальные на следующей странице. Запасных можно выбрать несколько."""
+        deep, spare = self.sheet.endswith("+"), self.cfg["backup"]
+        for value, title in options:
+            if (value in BIG) == deep or key == "backup" and value == self.cfg["engine"]:
+                continue
+            if key == "engine":
+                row = Row(self, title, picked=self.cfg["engine"] == value)
+                row.clicked.connect(lambda _=False, v=value: self._pick("engine", v))
+            else:
+                on = value in spare
+                row = Row(self, f"{spare.index(value) + 1}. {tr(title)}" if on else title,
+                          switch=on)
+                row.clicked.connect(lambda _=False, v=value: self.changed.emit("backup", v))
+            self.rows.append(row)
+        if not deep:
+            chosen = [self.cfg["engine"]] if key == "engine" else \
+                [n for n in spare if n != self.cfg["engine"]]
+            names = [dict(options)[n].split(",")[0] for n in chosen if n not in BIG]
+            row = Row(self, "Другие", ", ".join(names) or "DeepSeek, Grok, Qwen…")
+            row.clicked.connect(lambda: self._open_sheet(key + "+"))
+            self.rows.append(row)
+
     def _note_box(self):
         return QFontMetricsF(font(12)).boundingRect(
             QRectF(0, 0, SHEET - 40, 200), Qt.TextWordWrap, self.note)
-    # by lozanovvv_
 
     def _sheet_high(self):
         high = DOT + ROW * len(self.rows) + 10
@@ -657,7 +620,6 @@ class Panel(QWidget):
     def wheelEvent(self, e):
         if self.sheet not in (None, "main", "more"):
             self.first += -1 if e.angleDelta().y() > 0 else 1
-            # by lozanovvv_
             self.fill()
 
     def refresh(self):
@@ -668,7 +630,6 @@ class Panel(QWidget):
             wide = OPEN if self.asking else min(OPEN, box.width() + 76 + self._side())
             goal = (float(wide), min(float(ROOM), max(DOT, box.height() + 24)
                                      + (50 if self.asking else 0)))
-        # by lozanovvv_
         else:
             n = len(self._buttons())
             goal = (float(DOT + n * 36 + (4 if n else 0)), float(DOT))
@@ -679,7 +640,6 @@ class Panel(QWidget):
             self.grow.start()
         self._arrange()
         self.update()
-    # by lozanovvv_
 
     def _grown(self, t):
         self.w = self.start[0] + (self.goal[0] - self.start[0]) * t
@@ -690,7 +650,6 @@ class Panel(QWidget):
 
     def _inked(self, v):
         self.reveal = float(v)
-        # by lozanovvv_
         self.update()
 
     def capsule(self):
@@ -701,7 +660,6 @@ class Panel(QWidget):
         cap, shown = self.capsule(), self._buttons()
         x = cap.right() - 5 - 36 * len(shown)
         for b in (self.b_stop, self.b_mic, self.b_close):
-            # by lozanovvv_
             if b in shown:
                 b.move(round(x), int(cap.top()) + 5)
                 b.setVisible(x >= cap.left() + DOT - 8)
@@ -712,7 +670,6 @@ class Panel(QWidget):
             y = int(cap.top()) + DOT + i * ROW
             row.move(round(cap.left()) + 8, y)
             row.setVisible(self.w > SHEET - 6 and y + ROW <= cap.bottom() - 4)
-        # by lozanovvv_
         foot = self.sheet == "main" and self.h > self.goal[1] - 6 and self.w > SHEET - 6
         y = round(cap.top() + self.goal[1]) - 46
         self.hide_it.move(round(cap.left()) + 12, y)
@@ -723,7 +680,6 @@ class Panel(QWidget):
         self.yes.setVisible(ready)
         self.no.setVisible(ready)
         y = int(EDGE + self.goal[1]) - 52
-        # by lozanovvv_
         self.yes.move(EDGE + 50, y)
         self.no.move(EDGE + 50 + self.yes.width() + 8, y)
 
@@ -734,7 +690,6 @@ class Panel(QWidget):
     # --- движение ---
     def set_state(self, state):
         self.state = state
-        # by lozanovvv_
         self.update()
 
     def showEvent(self, e):
@@ -745,7 +700,6 @@ class Panel(QWidget):
         self.clock.stop()
         eyes.own.pop("panel", None)
         if self.sheet:
-            # by lozanovvv_
             self.close_sheet()
 
     def _tick(self):
@@ -756,7 +710,6 @@ class Panel(QWidget):
         self.wind += (loud - self.wind) * min(1, dt * (16 if loud > self.wind else 5))
         goal = {"work": 1.0, "load": 0.22}.get(self.state, 0.0)
         self.speed += (goal - self.speed) * min(1, dt * 2.6)
-        # by lozanovvv_
         self.sky.fall += dt * self.speed
         self.sky.drift += dt * (0.7 + 5 * self.wind)
         if MAC:                     # прозрачные места пропускают щелчки
@@ -767,7 +720,6 @@ class Panel(QWidget):
 
     # --- рисование ---
     def _shadow(self):
-        # by lozanovvv_
         """Мягкая тень поднимает индикатор над окнами."""
         if self.shadow is None:
             k = 4
@@ -778,7 +730,6 @@ class Panel(QWidget):
             p.setPen(Qt.NoPen)
             p.scale(1 / k, 1 / k)
             base = self.capsule()
-            # by lozanovvv_
             steps, strength = 13, theme()["shade"]
             for i in range(steps):
                 spread = 20 * (1 - i / steps)
@@ -789,7 +740,6 @@ class Panel(QWidget):
             self.shadow = img
         return self.shadow
 
-    # by lozanovvv_
     def paintEvent(self, _):
         t = theme()
         p = QPainter(self)
@@ -800,7 +750,6 @@ class Panel(QWidget):
         p.setPen(QPen(alpha("#0c1c28", 0.10 if t is LIGHT else 0.5), 1))
         p.setBrush(QColor(t["face"]))
         p.drawRoundedRect(cap.adjusted(-0.5, -0.5, 0.5, 0.5), r + 0.5, r + 0.5)
-        # by lozanovvv_
         p.setPen(QPen(QColor(t["edge"]), 1))
         p.setBrush(Qt.NoBrush)
         p.drawRoundedRect(cap.adjusted(0.5, 0.5, -0.5, -0.5), r - 0.5, r - 0.5)
@@ -811,9 +760,9 @@ class Panel(QWidget):
         clip.addRoundedRect(cap, r, r)
         p.setClipPath(clip)
         if self.sheet:
-            # by lozanovvv_
             title = next((name for k, name, _ in self.choices if k == self.sheet),
-                         "Ещё" if self.sheet == "more" else "Настройки")
+                         "Ещё" if self.sheet == "more" else
+                         "Другие ИИ" if self.sheet.endswith("+") else "Настройки")
             title = tr(title)
             p.setFont(font(15, QFont.DemiBold))
             p.setPen(QColor(t["ink"]))
@@ -822,7 +771,6 @@ class Panel(QWidget):
             if self.note:
                 p.setFont(font(12))
                 p.setPen(QColor(t["soft"]))
-                # by lozanovvv_
                 p.drawText(QRectF(cap.left() + 20, cap.top() + DOT + ROW * len(self.rows) + 6,
                                   SHEET - 40, 200), Qt.TextWordWrap, self.note)
             if self.sheet == "main":
@@ -833,7 +781,6 @@ class Panel(QWidget):
             return
         box = self._text_box()
         top = EDGE + max(12.0, (DOT - box.height()) / 2) + (1 - self.reveal) * 5
-        # by lozanovvv_
         p.setFont(font(15, QFont.Medium))
         p.setPen(alpha(t["ink"], self.reveal))
         p.drawText(QRectF(cap.left() + 52, top, box.width() + 4, box.height() + 2),
@@ -844,7 +791,6 @@ class Panel(QWidget):
             p.drawText(QRectF(EDGE, EDGE + self.goal[1] - 18, OPEN - 20, 12), Qt.AlignRight,
                        "by lozanovvv_")
 
-    # by lozanovvv_
     def _window(self, p, c):
         """Иллюминатор и ветер вокруг него."""
         r = 14.5
@@ -855,7 +801,6 @@ class Panel(QWidget):
                 reach = 1.5 + self.wind * (7 - layer * 2) + self.speed * 2.6
                 for i in range(73):
                     q = i / 72 * math.tau
-                    # by lozanovvv_
                     n = (math.sin(q * 3 + t * (3.1 + layer)) + math.sin(q * 2 - t * 2.3 + layer * 2)
                          + 0.6 * math.sin(q * 5 + t * 4.7)) / 2.6
                     d = r + reach * (0.55 + 0.45 * n)
@@ -866,7 +811,6 @@ class Panel(QWidget):
                 p.drawPath(path)
         self.sky.paint(p, c, r, dim=0.0 if self.listening or self.busy else
                        0.22 if self.by_button else 0.5)
-        # by lozanovvv_
         if self.free:                   # постоянное напоминание: вопросов не будет
             p.setBrush(Qt.NoBrush)
             p.setPen(QPen(QColor(SOCK), 2.4))
@@ -877,7 +821,6 @@ class Panel(QWidget):
         self.listening = on
         self.b_mic.set_kind("mic" if on else "mute",
                             "Выключить микрофон" if on else "Включить микрофон")
-        # by lozanovvv_
         self.refresh()
 
     def set_busy(self, on):
@@ -888,7 +831,6 @@ class Panel(QWidget):
     def ask(self, question):
         """Подтверждение: вопрос и две кнопки, пока человек не ответит."""
         self.asking = True
-        # by lozanovvv_
         self.close_sheet()
         self.calm.stop()
         self._write(question)
@@ -899,7 +841,6 @@ class Panel(QWidget):
 
     def say(self, text, about_settings=False):
         """Ответ. Держится столько, сколько нужно на чтение."""
-        # by lozanovvv_
         if about_settings and self.sheet:       # пояснение не закрывает настройки
             self.note = tr(text)[:200]
             self.fill()
@@ -910,7 +851,6 @@ class Panel(QWidget):
             self._write(text)
             self.calm.start(int(2600 + 55 * len(self.text)))
 
-    # by lozanovvv_
     def _write(self, text):
         old, text = self.text, tr(text)
         self.text = text[:420] + ("…" if len(text) > 420 else "")
@@ -921,7 +861,6 @@ class Panel(QWidget):
 
     def _calm(self):
         if self.asking or self.near and self.text:
-            # by lozanovvv_
             self.calm.start(1200)
             return
         self.text = ""
@@ -932,7 +871,6 @@ class Panel(QWidget):
         self.fold.stop()
         if not self.near:
             self.near = True
-            # by lozanovvv_
             self.refresh()
 
     def leaveEvent(self, e):
@@ -943,7 +881,6 @@ class Panel(QWidget):
         if self.sheet:
             self.fold.start()
         self.refresh()
-    # by lozanovvv_
 
     def _on_orb(self, at):
         c = self.capsule()
@@ -954,7 +891,6 @@ class Panel(QWidget):
             return
         if self._on_orb(e.position()):
             self.quiet.emit()
-        # by lozanovvv_
         if self.by_button and not self.asking and self._on_orb(e.position()):
             self._talking = True
             self.talk.emit(True)
@@ -965,7 +901,6 @@ class Panel(QWidget):
         if e.buttons() & Qt.LeftButton and self._grab is not None:
             self.move(e.globalPosition().toPoint() - self._grab)
             self._moved = True
-    # by lozanovvv_
 
     def mouseReleaseEvent(self, e):
         self._grab = None
@@ -976,7 +911,6 @@ class Panel(QWidget):
     def appear(self):
         if not self._moved:
             screen = QApplication.screenAt(QCursor.pos()) or QApplication.primaryScreen()
-            # by lozanovvv_
             r = screen.availableGeometry()
             self.move(r.center().x() - self.width() // 2, r.top() - EDGE + 10)
         self.show()
@@ -987,7 +921,6 @@ class Panel(QWidget):
 
 
 class Overlay(QWidget):
-    # by lozanovvv_
     """Прозрачный слой: пропускает щелчки, рисует курсор агента и пометки на экране."""
 
     def __init__(self):
@@ -998,7 +931,6 @@ class Overlay(QWidget):
         self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setAttribute(Qt.WA_MacAlwaysShowToolWindow)
         self.setWindowTitle("Downdraft overlay")
-        # by lozanovvv_
         self.trail, self.rings, self.marks = [], [], []
         self.tip = None
         self.seen = 0.0
@@ -1009,7 +941,6 @@ class Overlay(QWidget):
     @staticmethod
     def _screen(x, y):
         """Экран и коэффициент: система считает в пикселях, Qt в масштабированных точках."""
-        # by lozanovvv_
         for s in QApplication.screens():
             g, k = s.geometry(), ratio(s)
             if g.x() <= x < g.x() + g.width() * k and g.y() <= y < g.y() + g.height() * k:
@@ -1020,7 +951,6 @@ class Overlay(QWidget):
         s = self._screen(x, y)
         if self.geometry() != s.geometry():
             self.setGeometry(s.geometry())
-            # by lozanovvv_
             self.trail.clear()
         if not self.isVisible():
             self.show()
@@ -1031,7 +961,6 @@ class Overlay(QWidget):
         return s.geometry(), ratio(s)
 
     def cursor_at(self, x, y):
-        # by lozanovvv_
         g, k = self._place(x, y)
         self.tip = QPointF((x - g.x()) / k, (y - g.y()) / k)
         self.seen = time.monotonic()
@@ -1042,7 +971,6 @@ class Overlay(QWidget):
         self.rings.append((self.tip, self.seen))
 
     def show_marks(self, marks):
-        # by lozanovvv_
         self.marks = []
         for i, ((left, top, right, bottom), label) in enumerate(marks):
             g, k = self._place((left + right) // 2, (top + bottom) // 2)
@@ -1053,7 +981,6 @@ class Overlay(QWidget):
 
     @staticmethod
     def _loop(rect, seed):
-        # by lozanovvv_
         """Обводка от руки: концы заходят друг за друга, линия чуть гуляет."""
         rng = random.Random(seed + int(rect.x()))
         c = rect.center()
@@ -1064,7 +991,6 @@ class Overlay(QWidget):
         for i in range(101):
             u = i / 100
             q = start + u * (math.tau + 0.42)
-            # by lozanovvv_
             cs, sn = math.cos(q), math.sin(q)
             swell = 1 + 0.022 * math.sin(q * 2 + w1) + 0.07 * (u - 0.5) * math.sin(q + w2)
             pts.append(QPointF(
@@ -1075,7 +1001,6 @@ class Overlay(QWidget):
     def _tick(self):
         now = time.monotonic()
         self.trail = [x for x in self.trail if now - x[1] < 0.42]
-        # by lozanovvv_
         self.rings = [x for x in self.rings if now - x[1] < 0.55]
         if self.tip is not None and now - self.seen > 1.6:
             self.tip = None
@@ -1086,7 +1011,6 @@ class Overlay(QWidget):
         area = QRectF()
         for at, _ in (*self.trail, *self.rings, *([(self.tip, 0)] if self.tip else [])):
             area |= QRectF(at.x() - 48, at.y() - 48, 112, 112)
-        # by lozanovvv_
         for rect, *_ in self.marks:
             area |= rect.adjusted(-190, -170, 190, 170)
         self.update((area | self.dirty).toAlignedRect())
@@ -1097,7 +1021,6 @@ class Overlay(QWidget):
             eyes.own["overlay"] = physical(self, area)
 
     def _unmark(self):
-        # by lozanovvv_
         self.marks = []
 
     def clear(self):
@@ -1108,7 +1031,6 @@ class Overlay(QWidget):
         self.hide()
 
     def paintEvent(self, _):
-        # by lozanovvv_
         now = time.monotonic()
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
@@ -1119,7 +1041,6 @@ class Overlay(QWidget):
             p.setPen(QPen(alpha("#ffffff", 0.95 * (1 - u)), 2.2 * (1 - u) + 0.4))
             p.drawEllipse(at, 5 + 25 * ease, 5 + 25 * ease)
         self._paint_trail(p, now)
-        # by lozanovvv_
         for mark in self.marks:
             self._paint_mark(p, now, *mark)
         if self.tip is not None:
@@ -1130,7 +1051,6 @@ class Overlay(QWidget):
             for i in range(5):              # мягкая тень курсора
                 p.setPen(QPen(QColor(10, 25, 38, 13), 3 + i * 2.6, Qt.SolidLine, Qt.RoundCap,
                               Qt.RoundJoin))
-                # by lozanovvv_
                 p.setBrush(Qt.NoBrush)
                 p.drawPath(pointer(27).translated(1, 3))
             shape = pointer(27)
@@ -1141,7 +1061,6 @@ class Overlay(QWidget):
             p.setBrush(air)
             p.setPen(QPen(QColor("#ffffff"), 2.6, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
             p.drawPath(shape)
-            # by lozanovvv_
             p.restore()
 
     def _paint_trail(self, p, now):
@@ -1152,7 +1071,6 @@ class Overlay(QWidget):
         for lane, col in ((-1, "#ffc98f"), (0, "#ffffff"), (1, "#7fb0c8")):
             for (a, ta), (b, tb) in zip(self.trail, self.trail[1:]):
                 d = b - a
-                # by lozanovvv_
                 length = math.hypot(d.x(), d.y())
                 if length < 0.4:
                     continue
@@ -1163,7 +1081,6 @@ class Overlay(QWidget):
                 p.drawLine(a + off + n * (2.5 + 10 * ua), b + off + n * (2.5 + 10 * ub))
 
     def _paint_mark(self, p, now, rect, label, born, pts):
-        # by lozanovvv_
         u = min(1.0, max(0.0, (now - born) / 0.55))
         if u <= 0:
             return
@@ -1174,7 +1091,6 @@ class Overlay(QWidget):
             p.setPen(QPen(color, w, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
             p.setBrush(Qt.NoBrush)
             p.drawPolyline(line)
-        # by lozanovvv_
         show = min(1.0, max(0.0, (now - born - 0.3) / 0.25))
         if show <= 0 or not label:
             return
@@ -1185,7 +1101,6 @@ class Overlay(QWidget):
         x = min(max(10.0, rect.center().x() - w / 2), self.width() - w - 10)
         y = rect.top() - 28 - h
         if y < 10:
-            # by lozanovvv_
             y = rect.bottom() + 28
         y += (1 - show) * 6
         box = QRectF(x, y, w, h)
@@ -1196,7 +1111,6 @@ class Overlay(QWidget):
         for i in range(6):
             p.setBrush(QColor(10, 25, 38, 12))
             p.drawRoundedRect(box.adjusted(-i * 2, -i * 2 + 4, i * 2, i * 2 + 4),
-                              # by lozanovvv_
                               round_ + i * 2, round_ + i * 2)
         p.setBrush(QColor("#13212c"))
         p.drawRoundedRect(box, round_, round_)
@@ -1207,7 +1121,6 @@ class Overlay(QWidget):
 
 
 class Tray(QSystemTrayIcon):
-    # by lozanovvv_
     changed = Signal(str, object)
     open_panel = Signal()
     write = Signal()
@@ -1218,7 +1131,6 @@ class Tray(QSystemTrayIcon):
     def __init__(self, cfg, mics):
         super().__init__(icon())
         self.cfg = cfg
-        # by lozanovvv_
         self.setToolTip("Downdraft by lozanovvv_")
         self.menu = QMenu()
         dress_menu(self.menu)
@@ -1229,7 +1141,8 @@ class Tray(QSystemTrayIcon):
         self.names = {}
         self.marks = []             # (ключ, значение, пункт меню)
         for key, title, options in choices(mics):
-            # by lozanovvv_
+            if key.endswith("_access"):
+                title = "Claude, подключение" if key[0:2] == "cl" else "Codex, подключение"
             self._choice(title, key, options)
         for key, title in SWITCHES:
             a = QAction(tr(title), self.menu, checkable=True)
@@ -1240,7 +1153,6 @@ class Tray(QSystemTrayIcon):
         self.sync()
         self.menu.addSeparator()
         self._item("Войти в аккаунт", self.sign_in.emit)
-        # by lozanovvv_
         self._item("Открыть журнал", self.show_log.emit)
         self._item("Выход", self.leave.emit)
         self.setContextMenu(self.menu)
@@ -1251,19 +1163,22 @@ class Tray(QSystemTrayIcon):
         self.titles.append((self.menu.addAction(tr(title), then), title))
 
     def _choice(self, title, key, options):
-        # by lozanovvv_
         sub = self.menu.addMenu(tr(title))
         self.titles.append((sub.menuAction(), title))
         dress_menu(sub)
         group = QActionGroup(sub)
         group.setExclusive(key != "backup")
+        rest = None
         for value, label in options:
+            if key in ("engine", "backup") and value not in BIG and rest is None:
+                rest = sub.addMenu(tr("Другие"))
+                self.titles.append((rest.menuAction(), "Другие"))
+                dress_menu(rest)
             a = QAction(tr(label), sub, checkable=True)
             self.titles.append((a, label))
             a.triggered.connect(lambda _=False, v=value: self.changed.emit(key, v))
             group.addAction(a)
-            # by lozanovvv_
-            sub.addAction(a)
+            (rest or sub).addAction(a)
             self.marks.append((key, value, a))
 
     def set_models(self, names):
@@ -1273,7 +1188,6 @@ class Tray(QSystemTrayIcon):
                 action.setText(tr(labels[value]))
 
     def retitle(self):
-        # by lozanovvv_
         for item, source in self.titles:
             item.setText(tr(source))
         self.set_models(self.names)
@@ -1284,7 +1198,6 @@ class Tray(QSystemTrayIcon):
             now = self.cfg[key]
             action.setChecked(value in now if isinstance(now, list) else now == value)
 
-# by lozanovvv_
 
 def on_stream(widget, visible):
     widget.shown_on_stream = visible
@@ -1295,7 +1208,6 @@ def on_stream(widget, visible):
 
 def physical(widget, area):
     """Прямоугольник виджета в пикселях экрана."""
-    # by lozanovvv_
     at = widget.mapToGlobal(area.center().toPoint())
     s = QApplication.screenAt(at) or widget.screen()
     g, k = s.geometry(), ratio(s)

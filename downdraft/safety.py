@@ -8,7 +8,6 @@ RISKY = [
                  r"|удалить|стереть|очистить корзину|форматир|сбросить"),
     ("отправку", r"\b(send|publish|post|tweet|reply all|submit)\b"
                  r"|отправить|опубликовать|разместить|выложить"),
-    # by lozanovvv_
     ("доступ или установку", r"\b(install|authorize|grant|allow access|accept and)\b"
                              r"|установить|разрешить|предоставить доступ|авторизовать"),
 ]
@@ -19,7 +18,6 @@ CHATS = {"discord.exe", "discordptb.exe", "discordcanary.exe", "telegram.exe", "
          "outlook.exe", "olk.exe", "viber.exe", "vk.exe", "ayugram.exe"}
 MAC_CHATS = {"messages", "mail", "microsoft outlook", "microsoft teams", "facetime"}
 MAIL_TITLES = r"gmail|mail|почта|discord|telegram|whatsapp|вконтакте|messenger|instagram"
-# by lozanovvv_
 
 
 def is_chat(view):
@@ -30,7 +28,6 @@ def is_chat(view):
 PAY = "оплату"
 
 
-# by lozanovvv_
 def risk_of(step, view):
     """Название опасного действия или None. Оплата важнее, чем бы её ни назвала модель."""
     seen = _seen_risk(step, view)
@@ -41,7 +38,6 @@ def risk_of(step, view):
 def needs_yes(label, allow_all):
     """В режиме «Всё разрешать» человек подтверждает только оплату."""
     return bool(label) and (label == PAY or not allow_all)
-# by lozanovvv_
 
 
 def _seen_risk(step, view):
@@ -52,7 +48,6 @@ def _seen_risk(step, view):
         elif step.get("x") is not None and step.get("y") is not None:
             el = view.at(*view.to_screen(step["x"], step["y"]))
         else:
-            # by lozanovvv_
             return None
         if el and el.kind not in ("Edit", "Document"):
             for label, pattern in RISKY:
@@ -63,7 +58,6 @@ def _seen_risk(step, view):
         if keys in ("enter", "return", "ctrl+enter", "cmd+enter", "cmd+return") and is_chat(view):
             return "отправку"
         if keys == "shift+delete" or (keys in ("delete", "del") and view.exe == "explorer.exe"):
-            # by lozanovvv_
             return "удаление"
         if view.exe == "finder" and keys in ("cmd+backspace", "cmd+delete",
                                              "cmd+shift+backspace"):
@@ -74,7 +68,6 @@ def _seen_risk(step, view):
 def harmless(step, speaking):
     """Что можно начать, пока человек ещё говорит: ошибку легко отменить."""
     kind = step["do"]
-    # by lozanovvv_
     if speaking == "pause":             # похоже на конец фразы, придержать только опасное
         return True
     if kind == "key":

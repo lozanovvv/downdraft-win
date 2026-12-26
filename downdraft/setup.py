@@ -8,7 +8,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-# by lozanovvv_
 import time
 import urllib.request
 from pathlib import Path
@@ -19,7 +18,6 @@ FOLDER = ROOT / "codex"
 NAMES = {"claude": "Claude", "codex": "Codex"}
 
 
-# by lozanovvv_
 def _platform():
     chip = "arm64" if platform.machine().lower() in ("arm64", "aarch64") else "x64"
     return f"{ {'win32': 'win32', 'darwin': 'darwin'}.get(sys.platform, 'linux')}-{chip}"
@@ -30,7 +28,6 @@ def codex_path():
     return next(iter(sorted((FOLDER / CODEX).glob(f"**/bin/{exe}"))), None)
 
 
-# by lozanovvv_
 def installed(engine):
     if engine == "codex":
         return codex_path() is not None
@@ -41,7 +38,6 @@ def installed(engine):
 
 def get_codex():
     """Скачивает официальный пакет OpenAI и сверяет контрольную сумму."""
-    # by lozanovvv_
     url = f"https://registry.npmjs.org/@openai/codex/{CODEX}-{_platform()}"
     with urllib.request.urlopen(url, timeout=60) as r:
         dist = json.load(r)["dist"]
@@ -52,7 +48,6 @@ def get_codex():
     FOLDER.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=FOLDER, ignore_cleanup_errors=True) as tmp:
         pack = Path(tmp) / "codex.tgz"
-        # by lozanovvv_
         with urllib.request.urlopen(dist["tarball"], timeout=60) as r, open(pack, "wb") as f:
             while block := r.read(1 << 20):
                 total.update(block)
@@ -63,7 +58,6 @@ def get_codex():
             t.extractall(Path(tmp) / "new", filter="data")
         (Path(tmp) / "new").replace(FOLDER / CODEX)
 
-# by lozanovvv_
 
 def install(engine):
     if installed(engine):
@@ -74,7 +68,6 @@ def install(engine):
         exe = Path(sys.executable).with_name(
             "python.exe" if sys.platform == "win32" else Path(sys.executable).name)
         subprocess.run([str(exe), "-m", "pip", "install", "claude-agent-sdk>=0.2.192"],
-                       # by lozanovvv_
                        check=True, creationflags=0x08000000 if sys.platform == "win32" else 0)
         importlib.invalidate_caches()
 
@@ -85,7 +78,6 @@ def install_voice(notice):
         notice()
         exe = Path(sys.executable).with_name(
             "python.exe" if sys.platform == "win32" else Path(sys.executable).name)
-        # by lozanovvv_
         subprocess.run([str(exe), "-m", "pip", "install", "piper-tts>=1.9,<2"], check=True,
                        creationflags=0x08000000 if sys.platform == "win32" else 0)
         importlib.invalidate_caches()
@@ -96,7 +88,6 @@ def open_login(root):
         subprocess.run(["open", "-a", "Terminal", str(root / "login.command")], check=False)
         import claude_agent_sdk
         exe = Path(claude_agent_sdk.__file__).parent / "_bundled" / "claude"
-        # by lozanovvv_
         for _ in range(100):            # ждём до пяти минут, пока человек войдёт
             time.sleep(3)
             if subprocess.run([str(exe), "auth", "status"], capture_output=True).returncode == 0:
@@ -107,7 +98,6 @@ def open_login(root):
 
 
 def configure(values):
-    # by lozanovvv_
     """Настройки из установщика. Незнакомые ключи и значения отбрасываются."""
     from . import config
     cfg = config.Config()
@@ -118,7 +108,6 @@ def configure(values):
     config.set_autostart(fresh["autostart"])
 
 
-# by lozanovvv_
 def prepare():
     """Скачивает модель речи и голос заранее, чтобы первый запуск не ждал."""
     from . import config, ears, mouth
@@ -129,7 +118,6 @@ def prepare():
 
 
 if __name__ == "__main__":
-    # by lozanovvv_
     if sys.argv[1] == "configure":
         configure(json.loads(sys.argv[2]))
         sys.exit()
@@ -140,7 +128,6 @@ if __name__ == "__main__":
     engine = sys.argv[1]
     if engine not in ("claude", "codex"):
         sys.exit("claude или codex")
-    # by lozanovvv_
     print(f" Скачиваю {NAMES[engine]}.")
     install(engine)
     cfg = Config()

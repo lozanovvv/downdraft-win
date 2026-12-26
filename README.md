@@ -46,8 +46,8 @@ Pick a main one and any number of spares. When a limit runs out, the next AI tak
 
 | AI | How it connects | Cost |
 |---|---|---|
-| **Claude** | your Claude subscription | included in it |
-| **Codex** | your ChatGPT account | included in it |
+| **Claude** | your Claude subscription or an Anthropic API key | included in the subscription; the key is paid by use |
+| **Codex** | your ChatGPT account or an OpenAI API key | included in the plan; the key is paid by use |
 | **Gemini** | a key from Google AI Studio | free tier |
 | **DeepSeek**, **Grok**, **Qwen**, **Kimi**, **GLM**, **Mistral** | your key from the service | paid from your balance there |
 | **OpenRouter** | a key, free models only | free tier |

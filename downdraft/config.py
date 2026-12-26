@@ -8,7 +8,6 @@ from pathlib import Path
 
 from . import words
 
-# by lozanovvv_
 APP = "Downdraft"
 MAC = sys.platform == "darwin"
 BASE = (Path.home() / "Library/Application Support" if MAC
@@ -19,8 +18,9 @@ DEFAULTS = {
     "hotkey": "ctrl+shift+space",
     "interface": "ru",         # ru | en: язык программы
     "engine": "claude",        # один из ENGINES
-    # by lozanovvv_
     "backup": [],              # запасные ИИ по порядку
+    "claude_access": "plan",   # plan: по подписке | api: по ключу, платно
+    "codex_access": "plan",
     "mode": "normal",          # модель: fast | normal | smart
     "think": "auto",           # auto | off | some | deep: сколько модель размышляет
     "hearing": "exact",        # fast | exact | max: точность распознавания речи
@@ -30,7 +30,6 @@ DEFAULTS = {
     "whisper": "auto",         # auto | large-v3-turbo | small | base
     "microphone": None,
     "autostart": True,
-    # by lozanovvv_
     "talk": "open",            # open: слушает всегда | button: только по кнопке
     "talk_key": "ropt" if MAC else "f8",      # f8 | f9 | mouse4 | mouse5 | ropt
     "allow_all": False,        # не спрашивать разрешения, кроме оплаты
@@ -41,7 +40,6 @@ DEFAULTS = {
 MODES = ("fast", "normal", "smart")
 ENGINES = ("claude", "codex", "gemini", "deepseek", "grok", "qwen", "kimi", "glm", "mistral",
            "openrouter", "ollama")
-# by lozanovvv_
 THINK = ("auto", "off", "some", "deep")
 VOICES = ("off", "dmitri", "denis", "ruslan", "irina", "system")
 HEARING = ("fast", "exact", "max")
@@ -52,7 +50,6 @@ def setup_logging():
     BASE.mkdir(parents=True, exist_ok=True)
     h = logging.handlers.RotatingFileHandler(
         BASE / "downdraft.log", maxBytes=500_000, backupCount=1, encoding="utf-8")
-    # by lozanovvv_
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     log.addHandler(h)
     log.setLevel(logging.INFO)
@@ -63,7 +60,6 @@ def setup_logging():
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
-# by lozanovvv_
 class Config(dict):
     def __init__(self):
         super().__init__(DEFAULTS)
@@ -74,7 +70,6 @@ class Config(dict):
             pass
         except (OSError, ValueError, AttributeError) as e:
             log.warning("config unreadable, using defaults: %s", e)
-        # by lozanovvv_
         if self["mode"] not in MODES:
             self["mode"] = "normal"
         if self["interface"] not in ("ru", "en"):
@@ -85,7 +80,6 @@ class Config(dict):
         if self["voice"] not in VOICES:
             self["voice"] = "dmitri"
         if self["hearing"] not in HEARING:
-            # by lozanovvv_
             self["hearing"] = "exact"
         if self["talk"] not in ("open", "button"):
             self["talk"] = "open"
@@ -94,9 +88,11 @@ class Config(dict):
         self["allow_all"] = self["allow_all"] is True
         if self["engine"] not in ENGINES:
             self["engine"] = "claude"
+        for key in ("claude_access", "codex_access"):
+            if self[key] not in ("plan", "api"):
+                self[key] = "plan"
         spare = self["backup"] if isinstance(self["backup"], list) else []
         self["backup"] = [n for n in dict.fromkeys(map(str, spare)) if n in ENGINES]
-    # by lozanovvv_
 
     def save(self):
         BASE.mkdir(parents=True, exist_ok=True)
@@ -107,7 +103,6 @@ class Config(dict):
 
 def set_autostart(on: bool):
     if MAC:
-        # by lozanovvv_
         from . import win
         win.set_autostart(on)
         return
@@ -118,7 +113,6 @@ def set_autostart(on: bool):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
         if on:
             exe = Path(sys.executable).with_name("pythonw.exe")
-            # by lozanovvv_
             script = Path(__file__).resolve().parent.parent / "Downdraft.pyw"
             winreg.SetValueEx(key, APP, 0, winreg.REG_SZ, f'"{exe}" "{script}" --hidden')
         else:

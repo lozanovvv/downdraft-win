@@ -8,7 +8,6 @@ EN = {
     "Разговор": "Talking", "Слушать всегда": "Always listen",
     "Говорить по кнопке": "Talk by button", "Кнопка разговора": "Talk button",
     "Мышь, «назад»": "Mouse, back button", "Мышь, «вперёд»": "Mouse, forward button",
-    # by lozanovvv_
     "Правый Option": "Right Option", "Мозг": "Main AI", "Запасные ИИ": "Spare AIs", "Нет": "None",
     "Ollama, на этом ПК": "Ollama, on this computer", "Модель": "Model", "Быстрая": "Fast",
     "Обычная": "Normal", "Самая умная": "Smartest", "Как думает": "Thinking",
@@ -19,7 +18,6 @@ EN = {
     "Быстрое": "Fast", "Точное": "Accurate", "Максимальное (3 ГБ)": "Best (3 GB)",
     "Голос ответа": "Voice", "Выключен": "Off", "Дмитрий": "John", "Денис": "Norman",
     "Руслан": "Bryce", "Ирина": "Kristin", "Голос Mac": "Mac voice",
-    # by lozanovvv_
     "Голос Windows": "Windows voice", "Скорость курсора": "Cursor speed", "Медленно": "Slow",
     "Обычно": "Normal", "Мгновенно": "Instant", "Микрофон": "Microphone", "Системный": "System",
     "Язык программы": "Interface language", "Не найден": "Not found",
@@ -30,7 +28,6 @@ EN = {
     "Язык, микрофон, запуск": "Language, microphone, startup",
     "Downdraft обновлён до версии {}.": "Downdraft was updated to version {}.",
     "Настройки": "Settings",
-    # by lozanovvv_
     "Назад": "Back", "Свернуть настройки": "Close settings", "Скрыть": "Hide", "Войти": "Sign in",
     "Остановить": "Stop", "Выключить микрофон": "Turn the microphone off",
     "Включить микрофон": "Turn the microphone on", "Да, выполнить": "Yes, do it",
@@ -41,18 +38,20 @@ EN = {
     "Включить": "Turn on", "Отмена": "Cancel",
     "Агент перестанет спрашивать перед отправкой, удалением, установкой и выдачей доступа. "
     "Ошибка распознавания тоже будет выполнена сразу.\n\nОплату он по-прежнему подтверждает, "
-    # by lozanovvv_
     "пароли не вводит.\n\nВключить «Всё разрешать»?":
         "The agent will stop asking before it sends, deletes, installs or grants access. "
         "A misheard command will also run at once.\n\nIt still asks before paying and never "
         "types passwords.\n\nTurn on “Allow everything”?",
-    "платно": "paid",
+    "платно": "paid", "Другие": "Others", "Другие ИИ": "Other AIs", "Подключение": "Connection",
+    "подключение": "connection", "По подписке": "Subscription", "По API-ключу": "API key",
+    "Ключ Claude сохранён.": "The Claude key is saved.",
+    "Claude: нужен рабочий ключ. Стрелочка у кружка, «Войти».":
+        "Claude needs a working key. Press the arrow next to the circle, then “Sign in”.",
     "Ключ {}. Страница, где он создаётся, открыта в браузере.\n\nСнимки экрана будут уходить в "
     "этот сервис. Запросы оплачиваются\nс вашего баланса в нём, поставьте там лимит расходов.":
         "Key for {}. The page where you create it is open in the browser.\n\nScreenshots will go "
         "to this service. Requests are paid\nfrom your balance there, set a spending limit.",
     "Ключ {}. Страница, где он создаётся, открыта в браузере.\n\nСнимки экрана будут уходить в "
-    # by lozanovvv_
     "этот сервис. На бесплатных условиях он может\nиспользовать их для улучшения своих продуктов.":
         "Key for {}. The page where you create it is open in the browser.\n\nScreenshots will go "
         "to this service. On free terms it may\nuse them to improve its products.",
@@ -63,7 +62,6 @@ EN = {
     # сообщения
     "Говорить по кнопке: {} или кружок. Держите, пока говорите, или нажмите один раз на одну фразу.":
         "Talk by button: {} or the circle. Hold it while you speak, or tap it for one phrase.",
-    # by lozanovvv_
     "Готово.": "Done.", "Ошибка: {}": "Error: {}", "Не выполнено: {}": "Not done: {}",
     "{}. Продолжает {}.": "{}. {} takes over.",
     "Открываю вход в браузере. Подтвердите его под своим аккаунтом.":
@@ -74,7 +72,6 @@ EN = {
     "Микрофон недоступен. Проверьте настройки системы, Privacy & Security, Microphone. "
     "Команды можно печатать.":
         "The microphone is unavailable. Check the system settings: Privacy & Security, "
-        # by lozanovvv_
         "Microphone. You can type commands.",
     "Скачиваю {}. Это займёт несколько минут.": "Downloading {}. This takes a few minutes.",
     "{} установлен. Для входа выберите его в строке «Мозг» и нажмите «Войти».":
@@ -85,7 +82,6 @@ EN = {
         "{} needs a working key. Settings, Spare AIs, {}.",
     "{}: закончился лимит или баланс": "{}: the limit or the balance has run out",
     "{}: закончился лимит или баланс.": "{}: the limit or the balance has run out.",
-    # by lozanovvv_
     "Бесплатный лимит {} исчерпан": "The free limit of {} has run out",
     "Бесплатный лимит {} исчерпан.": "The free limit of {} has run out.",
     "Задача слишком длинная. Разбейте её на части.": "The task is too long. Split it up.",
@@ -96,7 +92,6 @@ EN = {
     "У {} сейчас нет подходящей модели.": "{} has no suitable model right now.",
     "Ollama не запущена": "Ollama is not running", "Ollama не запущена.": "Ollama is not running.",
     "Нет связи с {}. Проверьте интернет и VPN.":
-        # by lozanovvv_
         "No connection to {}. Check the internet and VPN.",
     "Нет связи с {}": "No connection to {}", "Нет связи с {}.": "No connection to {}.",
     "Нет входа в {}. Стрелочка у кружка, «Войти».":
@@ -107,7 +102,6 @@ EN = {
     "Лимит подписки Claude исчерпан": "The Claude limit has run out",
     "Лимит Codex исчерпан. Быстрые команды продолжают работать.":
         "The Codex limit has run out. Quick commands still work.",
-    # by lozanovvv_
     "Лимит Codex исчерпан": "The Codex limit has run out",
     "Вход в Claude завершён.": "Signed in to Claude.",
     "Вход в ChatGPT выполнен. Codex готов.": "Signed in to ChatGPT. Codex is ready.",
@@ -118,7 +112,6 @@ EN = {
         "Codex is not installed. Pick it in the settings again and it will be downloaded.",
     "Codex закрылся. Повторите команду, программа запустит его заново.":
         "Codex has closed. Repeat the command and it will start again.",
-    # by lozanovvv_
     "Codex закрылся": "Codex has closed",
     "Загружаю распознавание речи. Первый раз это займёт несколько минут.":
         "Loading speech recognition. The first time takes a few minutes.",
@@ -129,7 +122,6 @@ EN = {
     "Максимальному распознаванию нужна видеокарта NVIDIA или чип Apple.":
         "The best recognition needs an NVIDIA card or an Apple chip.",
     "Готовлю максимальное распознавание. Первый раз скачивается около 3 ГБ, до этого работает "
-    # by lozanovvv_
     "прежнее.":
         "Preparing the best recognition. The first time downloads about 3 GB, the current one "
         "works until then.",
@@ -140,7 +132,6 @@ EN = {
     "Скачиваю голос {}, около 60 МБ. Один раз.":
         "Downloading the voice {}, about 60 MB. Only once.",
     "Голос не сработал: {}. Ответы видны на экране.":
-        # by lozanovvv_
         "The voice failed: {}. Answers are shown on the screen.",
     "Горячая клавиша {} не работает: {}.": "The hotkey {} does not work: {}.",
     "сочетание занято другой программой": "another program uses it",
@@ -151,7 +142,6 @@ EN = {
         "Recording. Then restart Downdraft.",
     # подтверждения и отказы
     "Подтвердите {}: {}": "Confirm {}: {}", "оплату": "the payment", "удаление": "deleting",
-    # by lozanovvv_
     "отправку": "sending", "доступ или установку": "access or installation",
     "окно, вероятно, запущено от администратора, и Windows не пропускает туда нажатия":
         "the window probably runs as administrator and Windows blocks key presses there",
@@ -162,7 +152,6 @@ EN = {
     "программа «{}» не найдена в меню «Пуск»": "“{}” was not found in the Start menu",
     "программа «{}» не найдена": "“{}” was not found",
     "На связи {}. Жду команду.": "{} here. Ready for a command.",
-    # by lozanovvv_
     "На связи голос windows.": "Windows voice here. Ready for a command.",
     "На связи голос mac.": "Mac voice here. Ready for a command.",
 }
@@ -173,7 +162,6 @@ _forms = [(re.compile(re.escape(k).replace(r"\{\}", "(.+?)") + r"\Z", re.S), v)
 def tr(text):
     """Перевод на язык программы. Незнакомый текст, например ответ ИИ, не меняется."""
     if now == "ru" or not text or not re.search("[а-яё]", text, re.I):
-        # by lozanovvv_
         return text
     if text in EN:
         return EN[text]
@@ -184,5 +172,4 @@ def tr(text):
     if ", " in text and len(text) < 60:         # «Обычная, Sonnet»
         parts = [tr(p) for p in text.split(", ")]
         return ", ".join(parts)
-    # by lozanovvv_
     return text
