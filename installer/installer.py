@@ -229,8 +229,7 @@ class Window(QWidget):
                        "autostart": True, "desktop": True, "models": True}
         old = work.saved()
         # by lozanovvv_
-        for key, known in (("interface", ("ru", "en")), ("engine", ("claude", "codex", "gemini",
-                                                                    "ollama")),
+        for key, known in (("interface", ("ru", "en")), ("engine", work.ENGINES),
                            ("talk", ("open", "button")), ("hearing", ("fast", "exact")),
                            ("voice", ("dmitri", "denis", "irina", "off")),
                            ("autostart", (True, False))):
@@ -239,8 +238,8 @@ class Window(QWidget):
         self.folder = work.default_folder()
         self.page, self.state = 0, "ask"        # ask | run | done | fail
         self.progress = self.shown = 0.0
-        # by lozanovvv_
         self.stage, self.line, self.error = 0, "", ""
+        # by lozanovvv_
         self.parts = []
         self.work = None
         self.grab_at = None
@@ -250,8 +249,8 @@ class Window(QWidget):
         self.last = time.monotonic()
         self.back, self.go = Pill(self), Pill(self, True)
         self.back.clicked.connect(self._back)
-        # by lozanovvv_
         self.go.clicked.connect(self._next)
+        # by lozanovvv_
         self.bridge = Bridge()
         self.bridge.step.connect(self._step)
         self.bridge.end.connect(self._end)
@@ -261,8 +260,8 @@ class Window(QWidget):
 
     @property
     def t(self):
-        # by lozanovvv_
         return T[self.choice["interface"]]
+    # by lozanovvv_
 
     # --- страницы ---
     def build(self):
@@ -272,8 +271,8 @@ class Window(QWidget):
         self.parts = []
         if self.state == "ask":
             (self._language, self._brain, self._options)[self.page]()
-        # by lozanovvv_
         t = self.t
+        # by lozanovvv_
         self.back.put(t["close"] if self.state in ("done", "fail") else
                       t["cancel"] if self.state == "run" or not self.page else t["back"])
         self.go.put({"run": t["install"], "done": t["open"], "fail": t["again"]}.get(
@@ -283,8 +282,8 @@ class Window(QWidget):
         self.back.move(ART + 36, H - 28 - self.back.height())
         if self.state != "run":
             self.go.setFocus()
-        # by lozanovvv_
         self.update()
+    # by lozanovvv_
 
     def _add(self, w, y, h=None):
         w.setGeometry(ART + 36, y, W - ART - 68, h or w.height())
@@ -294,8 +293,8 @@ class Window(QWidget):
 
     def _cards(self, key, cards, high):
         for i, (value, title, about) in enumerate(cards):
-            # by lozanovvv_
             card = self._add(Card(self, title, about, self.choice[key] == value),
+                             # by lozanovvv_
                              150 + i * (high + 8), high)
             card.clicked.connect(lambda _=False, v=value: self._choose(key, v))
 
@@ -305,8 +304,8 @@ class Window(QWidget):
 
     def _language(self):
         self._cards("interface", [("ru", "Русский", self.t["lang_ru"]),
-                                  # by lozanovvv_
                                   ("en", "English", self.t["lang_en"])], 78)
+    # by lozanovvv_
 
     def _brain(self):
         self._cards("engine", [(k, k.title() if k != "codex" else "Codex", self.t[k])
@@ -316,8 +315,8 @@ class Window(QWidget):
         t, c = self.t, self.choice
         for i, (key, title, options, values) in enumerate((
                 ("talk", t["talk"], t["talk_o"], ["open", "button"]),
-                # by lozanovvv_
                 ("voice", t["voice"], t["voice_o"], ["dmitri", "denis", "irina", "off"]),
+                # by lozanovvv_
                 ("hearing", t["hear"], t["hear_o"], ["fast", "exact"]))):
             row = self._add(Pick(self, title, options, values.index(c[key])), 122 + i * 68)
             row.chosen.connect(lambda n, k=key, v=values: c.__setitem__(k, v[n]))
@@ -327,8 +326,8 @@ class Window(QWidget):
             s.toggled.connect(lambda on, k=key: c.__setitem__(k, on))
         change = self._add(Link(self, t["change"]), 428, 22)
         wide = change.sizeHint().width()
-        # by lozanovvv_
         change.setGeometry(W - 32 - wide, 428, wide, 22)
+        # by lozanovvv_
         change.clicked.connect(self._folder)
 
     def _folder(self):
@@ -338,8 +337,8 @@ class Window(QWidget):
             self.folder = p if p.name.lower() == "downdraft" else p / "Downdraft"
             self.build()
 
-    # by lozanovvv_
     # --- ход установки ---
+    # by lozanovvv_
     def _next(self):
         if self.state == "done":
             work.launch(self.folder, self.choice["engine"])
@@ -349,8 +348,8 @@ class Window(QWidget):
         else:
             self.page += 1
             self.build()
-    # by lozanovvv_
 
+    # by lozanovvv_
     def _back(self):
         if self.state == "run":
             self.work.cancel()
@@ -360,8 +359,8 @@ class Window(QWidget):
         else:
             self.close()
 
-    # by lozanovvv_
     def _run(self):
+        # by lozanovvv_
         need = 7 if self.choice["models"] else 5
         place = self.folder
         while not place.exists():
@@ -371,8 +370,8 @@ class Window(QWidget):
         if free < need and not (self.folder / ".venv").exists():
             self.state = "fail"
             self.error = self.t["space"].format(need, f"{free:.1f}")
-            # by lozanovvv_
             self.build()
+            # by lozanovvv_
             return
         self.state, self.stage, self.line = "run", 0, ""
         self.build()
@@ -382,8 +381,8 @@ class Window(QWidget):
 
     def _step(self, stage, part, line):
         self.stage, self.progress, self.line = stage, max(self.progress, part), line
-    # by lozanovvv_
 
+    # by lozanovvv_
     def _end(self, error):
         self.state = "fail" if error else "done"
         self.error = self.t["stopped"] if error == "cancelled" else error
@@ -393,8 +392,8 @@ class Window(QWidget):
     def closeEvent(self, e):
         if self.work and self.work.is_alive():
             self.work.cancel()
-    # by lozanovvv_
 
+    # by lozanovvv_
     # --- рисование ---
     def _tick(self):
         now = time.monotonic()
@@ -404,8 +403,8 @@ class Window(QWidget):
         self.drift += dt * 0.5
         self.shown += (self.progress - self.shown) * min(1, dt * 4)
         self.update(0, 0, ART, H)
-        # by lozanovvv_
         if self.state == "run":
+            # by lozanovvv_
             self.update(ART, 90, W - ART, 260)
 
     def _sky(self, p, box, k=1.0):
@@ -415,8 +414,8 @@ class Window(QWidget):
             air.setColorAt(at, QColor(col))
         p.fillRect(box, air)
         for img, side, pace, op in ((self.clouds[0], 460 * k, 0.5, 0.75),
-                                    # by lozanovvv_
                                     (self.clouds[1], 640 * k, 1.0, 0.95)):
+            # by lozanovvv_
             if img.isNull():
                 continue
             x = box.x() - (self.drift * 9 * pace * k) % side
@@ -426,8 +425,8 @@ class Window(QWidget):
                 at = x
                 while at < box.right():
                     p.drawImage(QRectF(at, y, side + 0.5, side + 0.5), img)
-                    # by lozanovvv_
                     at += side
+                # by lozanovvv_
                 y += side
         p.setOpacity(1)
 
@@ -437,8 +436,8 @@ class Window(QWidget):
         whole = QPainterPath()
         whole.addRoundedRect(QRectF(0.5, 0.5, W - 1, H - 1), 22, 22)
         p.setClipPath(whole)
-        # by lozanovvv_
         p.fillRect(self.rect(), QColor(t["face"]))
+        # by lozanovvv_
         self._art(p)
         x, wide = ART + 36, W - ART - 68
         head = {"run": ("run_t", "run_s"), "done": ("done_t", None), "fail": ("fail_t", None)}.get(
@@ -448,8 +447,8 @@ class Window(QWidget):
         p.drawText(QRectF(x, 40, wide, 38), Qt.AlignVCenter, text[head[0]])
         p.setFont(font(14))
         p.setPen(QColor(t["soft"]))
-        # by lozanovvv_
         if head[1]:
+            # by lozanovvv_
             p.drawText(QRectF(x, 80, wide, 40), Qt.TextWordWrap, text[head[1]])
         if self.state == "ask" and self.page == 2:
             f = QFontMetricsF(font(13))
@@ -459,8 +458,8 @@ class Window(QWidget):
         elif self.state == "run":
             self._bar(p, x, wide)
         elif self.state in ("done", "fail"):
-            # by lozanovvv_
             self._result(p, x, wide)
+        # by lozanovvv_
         p.setClipping(False)
         p.setBrush(Qt.NoBrush)
         p.setPen(QPen(QColor(t["line"]), 1))
@@ -470,8 +469,8 @@ class Window(QWidget):
         box = QRectF(0, 0, ART, H)
         p.save()
         p.setClipRect(box, Qt.IntersectClip)
-        # by lozanovvv_
         self._sky(p, box)
+        # by lozanovvv_
         shade = QLinearGradient(0, 0, 0, H)
         shade.setColorAt(0, QColor(8, 22, 36, 150))
         shade.setColorAt(0.6, QColor(8, 22, 36, 60))
@@ -481,8 +480,8 @@ class Window(QWidget):
         glow = QRadialGradient(c, r * 1.9)
         glow.setColorAt(0.4, QColor(255, 190, 140, 90))
         glow.setColorAt(1, QColor(255, 190, 140, 0))
-        # by lozanovvv_
         p.fillRect(QRectF(c.x() - 130, c.y() - 130, 260, 260), glow)
+        # by lozanovvv_
         disc = QPainterPath()
         disc.addEllipse(c, r, r)
         p.save()
@@ -492,8 +491,8 @@ class Window(QWidget):
         p.setBrush(Qt.NoBrush)
         p.setPen(QPen(QColor(255, 255, 255, 150), 3))
         p.drawEllipse(c, r, r)
-        # by lozanovvv_
         p.setPen(QColor("#ffffff"))
+        # by lozanovvv_
         p.setFont(font(33, QFont.Bold))
         p.drawText(QRectF(0, 262, ART, 44), Qt.AlignCenter, "Downdraft")
         p.setFont(font(13, QFont.Medium))
@@ -503,8 +502,8 @@ class Window(QWidget):
             dot = QPointF(62, y + 10)
             p.setPen(Qt.NoPen if i <= now else QPen(QColor(255, 255, 255, 130), 1.4))
             p.setBrush(QColor(SUN) if i == now else QColor("#ffffff") if i < now else Qt.NoBrush)
-            # by lozanovvv_
             p.drawEllipse(dot, 5, 5)
+            # by lozanovvv_
             p.setPen(QColor(255, 255, 255, 255 if i <= now else 165))
             p.drawText(QRectF(80, y, 180, 20), Qt.AlignVCenter, name)
         p.setFont(font(10))
@@ -514,8 +513,8 @@ class Window(QWidget):
         p.restore()
 
     def _bar(self, p, x, wide):
-        # by lozanovvv_
         t = theme()
+        # by lozanovvv_
         p.setPen(QColor(t["ink"]))
         p.setFont(font(44, QFont.Bold))
         p.drawText(QRectF(x, 150, wide, 56), Qt.AlignVCenter, f"{int(self.shown * 100)}%")
@@ -525,8 +524,8 @@ class Window(QWidget):
         p.drawRoundedRect(track, 5, 5)
         fill = QRectF(track)
         fill.setWidth(max(10.0, wide * self.shown))
-        # by lozanovvv_
         air = QLinearGradient(track.topLeft(), track.topRight())
+        # by lozanovvv_
         air.setColorAt(0, QColor("#3f7391"))
         air.setColorAt(0.6, QColor("#e58f82"))
         air.setColorAt(1, QColor("#ffb27d"))
@@ -536,8 +535,8 @@ class Window(QWidget):
         p.setPen(QColor(t["ink"]))
         p.drawText(QRectF(x, 250, wide, 24), Qt.AlignVCenter, self.t["stages"][self.stage])
         p.setFont(font(12))
-        # by lozanovvv_
         p.setPen(QColor(t["soft"]))
+        # by lozanovvv_
         p.drawText(QRectF(x, 276, wide, 20), Qt.AlignVCenter,
                    QFontMetricsF(font(12)).elidedText(self.line, Qt.ElideRight, wide))
 
@@ -547,8 +546,8 @@ class Window(QWidget):
             engine = self.choice["engine"]
             more = [text["done_s"], text["done_login"] if engine == "claude" else text["done_key"]
                     if engine != "ollama" else ""]
-            # by lozanovvv_
             if MAC:
+                # by lozanovvv_
                 more.append(text["done_mac"])
             body = "\n\n".join(m for m in more if m)
         else:
@@ -558,8 +557,8 @@ class Window(QWidget):
         p.drawText(QRectF(x, 104, wide, 330), Qt.TextWordWrap | Qt.TextWrapAnywhere, body) \
             if self.state == "fail" else \
             p.drawText(QRectF(x, 104, wide, 330), Qt.TextWordWrap, body)
-    # by lozanovvv_
 
+    # by lozanovvv_
     # --- окно двигается за любое пустое место ---
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
@@ -569,8 +568,8 @@ class Window(QWidget):
         if self.grab_at is not None and e.buttons() & Qt.LeftButton:
             self.move(e.globalPosition().toPoint() - self.grab_at)
 
-    # by lozanovvv_
     def mouseReleaseEvent(self, e):
+        # by lozanovvv_
         self.grab_at = None
 
 
@@ -580,8 +579,8 @@ class Link(QAbstractButton):
         self.setText(text)
         self.setCursor(Qt.PointingHandCursor)
         self.setFocusPolicy(Qt.TabFocus)
-    # by lozanovvv_
 
+    # by lozanovvv_
     def sizeHint(self):
         s = self.minimumSize()
         s.setWidth(int(QFontMetricsF(font(13, QFont.DemiBold)).horizontalAdvance(self.text())) + 6)
@@ -591,8 +590,8 @@ class Link(QAbstractButton):
         p = QPainter(self)
         f = font(13, QFont.DemiBold)
         f.setUnderline(self.underMouse() or self.hasFocus())
-        # by lozanovvv_
         p.setFont(f)
+        # by lozanovvv_
         p.setPen(QColor(theme()["ink"]))
         p.drawText(self.rect(), Qt.AlignRight | Qt.AlignVCenter, self.text())
 
@@ -602,8 +601,8 @@ def silent(args):
     ended = []
     choice = {"interface": "en", "engine": args[1], "talk": "open", "voice": "off",
               "hearing": "exact", "autostart": False, "desktop": False, "models": False}
-    # by lozanovvv_
     last = [None]
+    # by lozanovvv_
 
     def step(stage, part, line):
         if stage != last[0]:
@@ -613,8 +612,8 @@ def silent(args):
     job.start()
     job.join()
     print("result:", ended[0] or "ok", flush=True)
-    # by lozanovvv_
     if ended[0]:
+        # by lozanovvv_
         print(work.LOG.read_text(encoding="utf-8")[-3000:], flush=True)
     return 1 if ended[0] else 0
 
@@ -624,8 +623,8 @@ def main():
     if "--silent" in sys.argv:
         return silent(sys.argv[sys.argv.index("--silent") + 1:])
     app = QApplication(sys.argv)
-    # by lozanovvv_
     for f in sorted((work.payload() / "downdraft/fonts").glob("*.ttf")):
+        # by lozanovvv_
         n = QFontDatabase.addApplicationFont(str(f))
         names = QFontDatabase.applicationFontFamilies(n) if n >= 0 else []
         if "Onest" in names or names and family == "Segoe UI":
@@ -635,8 +634,8 @@ def main():
         lang = ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF
         app.setProperty("lang", "ru" if lang == 0x19 else "en")
     elif MAC:
-        # by lozanovvv_
         out = subprocess.run(["defaults", "read", "-g", "AppleLanguages"], capture_output=True,
+                             # by lozanovvv_
                              text=True).stdout
         app.setProperty("lang", "ru" if '"ru' in out[:12] or "ru-" in out[:20] else "en")
     w = Window()
@@ -646,6 +645,6 @@ def main():
     return app.exec()
 
 
-# by lozanovvv_
 if __name__ == "__main__":
+    # by lozanovvv_
     sys.exit(main())

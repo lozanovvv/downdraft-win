@@ -94,9 +94,11 @@ class Hooks:
                 return True
             if kind == Q.kCGEventFlagsChanged:
                 return False
+            if down:
+                self.hands.last_touch = time.monotonic()
+            # by lozanovvv_
             again = Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventAutorepeat)
             held = Q.CGEventGetFlags(event) & sum(mac.MODIFIERS.values())
-            # by lozanovvv_
             if code == self.key and held == self.flags:
                 if down and not again:
                     self.on_hotkey()
@@ -105,9 +107,9 @@ class Hooks:
                 if down and not again:
                     now = time.monotonic()
                     if now - self.last_esc < 1.0:
+                        # by lozanovvv_
                         self.last_esc = 0.0
                         self.on_stop()
-                    # by lozanovvv_
                     else:
                         self.last_esc = now
             elif down and self.hands.working:
@@ -116,20 +118,23 @@ class Hooks:
         if kind in (Q.kCGEventOtherMouseDown, Q.kCGEventOtherMouseUp):
             number = Q.CGEventGetIntegerValueField(event, Q.kCGMouseEventButtonNumber)
             if by_button and self.MOUSE.get(cfg["talk_key"]) == number:
+                # by lozanovvv_
                 self._talk(kind == Q.kCGEventOtherMouseDown)
                 return True
-        # by lozanovvv_
+        if kind in (Q.kCGEventLeftMouseDown, Q.kCGEventRightMouseDown, Q.kCGEventOtherMouseDown,
+                    Q.kCGEventScrollWheel):
+            self.hands.last_touch = time.monotonic()
         if self.hands.working:
             p, now = Q.CGEventGetLocation(event), time.monotonic()
             pos = (p.x, p.y)
             if kind not in (Q.kCGEventMouseMoved, Q.kCGEventLeftMouseDragged):
                 self.hands.human_touched()
+            # by lozanovvv_
             elif not self.anchor or now - self.anchor[1] > 0.4:
                 self.anchor = (pos, now)
             elif math.dist(pos, self.anchor[0]) > 14:
                 self.hands.human_touched()
         return False
-    # by lozanovvv_
 
     def _talk(self, down):
         if down != self.talk_down:

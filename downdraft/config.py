@@ -18,7 +18,7 @@ FILE = BASE / "config.json"
 DEFAULTS = {
     "hotkey": "ctrl+shift+space",
     "interface": "ru",         # ru | en: язык программы
-    "engine": "claude",        # claude | codex | gemini | openrouter | ollama
+    "engine": "claude",        # один из ENGINES
     # by lozanovvv_
     "backup": [],              # запасные ИИ по порядку
     "mode": "normal",          # модель: fast | normal | smart
@@ -39,9 +39,10 @@ DEFAULTS = {
     "updates": True,           # обновляться с GitHub самому
 }
 MODES = ("fast", "normal", "smart")
-ENGINES = ("claude", "codex", "gemini", "openrouter", "ollama")
-THINK = ("auto", "off", "some", "deep")
+ENGINES = ("claude", "codex", "gemini", "deepseek", "grok", "qwen", "kimi", "glm", "mistral",
+           "openrouter", "ollama")
 # by lozanovvv_
+THINK = ("auto", "off", "some", "deep")
 VOICES = ("off", "dmitri", "denis", "ruslan", "irina", "system")
 HEARING = ("fast", "exact", "max")
 log = logging.getLogger("downdraft")
@@ -51,8 +52,8 @@ def setup_logging():
     BASE.mkdir(parents=True, exist_ok=True)
     h = logging.handlers.RotatingFileHandler(
         BASE / "downdraft.log", maxBytes=500_000, backupCount=1, encoding="utf-8")
-    h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     # by lozanovvv_
+    h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
     log.addHandler(h)
     log.setLevel(logging.INFO)
     # pythonw запускает программу без консоли, поэтому print должен куда-то идти
@@ -62,8 +63,8 @@ def setup_logging():
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
 
 
+# by lozanovvv_
 class Config(dict):
-    # by lozanovvv_
     def __init__(self):
         super().__init__(DEFAULTS)
         try:
@@ -73,8 +74,8 @@ class Config(dict):
             pass
         except (OSError, ValueError, AttributeError) as e:
             log.warning("config unreadable, using defaults: %s", e)
+        # by lozanovvv_
         if self["mode"] not in MODES:
-            # by lozanovvv_
             self["mode"] = "normal"
         if self["interface"] not in ("ru", "en"):
             self["interface"] = "ru"
@@ -84,8 +85,8 @@ class Config(dict):
         if self["voice"] not in VOICES:
             self["voice"] = "dmitri"
         if self["hearing"] not in HEARING:
+            # by lozanovvv_
             self["hearing"] = "exact"
-        # by lozanovvv_
         if self["talk"] not in ("open", "button"):
             self["talk"] = "open"
         if self["talk_key"] not in ("f8", "f9", "mouse4", "mouse5", *(["ropt"] if MAC else [])):
@@ -95,8 +96,8 @@ class Config(dict):
             self["engine"] = "claude"
         spare = self["backup"] if isinstance(self["backup"], list) else []
         self["backup"] = [n for n in dict.fromkeys(map(str, spare)) if n in ENGINES]
-
     # by lozanovvv_
+
     def save(self):
         BASE.mkdir(parents=True, exist_ok=True)
         tmp = FILE.with_suffix(".tmp")
@@ -106,8 +107,8 @@ class Config(dict):
 
 def set_autostart(on: bool):
     if MAC:
-        from . import win
         # by lozanovvv_
+        from . import win
         win.set_autostart(on)
         return
     if sys.platform != "win32":
@@ -117,8 +118,8 @@ def set_autostart(on: bool):
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
         if on:
             exe = Path(sys.executable).with_name("pythonw.exe")
-            script = Path(__file__).resolve().parent.parent / "Downdraft.pyw"
             # by lozanovvv_
+            script = Path(__file__).resolve().parent.parent / "Downdraft.pyw"
             winreg.SetValueEx(key, APP, 0, winreg.REG_SZ, f'"{exe}" "{script}" --hidden')
         else:
             try:

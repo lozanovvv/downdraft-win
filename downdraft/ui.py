@@ -37,18 +37,18 @@ SHEET, ROW, FIT = 316, 32, 13       # настройки: ширина, высо
 _family = "Segoe UI"
 MAC = sys.platform == "darwin"
 
+BRAINS = [("claude", "Claude"), ("codex", "Codex (ChatGPT)"), ("gemini", "Gemini"),
+          ("deepseek", "DeepSeek, платно"), ("grok", "Grok, платно"), ("qwen", "Qwen, платно"),
+          ("kimi", "Kimi, платно"), ("glm", "GLM, платно"), ("mistral", "Mistral, платно"),
+          ("openrouter", "OpenRouter"), ("ollama", "Ollama, на этом ПК")]
+# by lozanovvv_
 # Одни и те же настройки показывают и кружок, и трей.
 CHOICES = [
     ("talk", "Разговор", [("open", "Слушать всегда"), ("button", "Говорить по кнопке")]),
     ("talk_key", "Кнопка разговора", [("f8", "F8"), ("f9", "F9"),
-                                      # by lozanovvv_
                                       ("mouse4", "Мышь, «назад»"), ("mouse5", "Мышь, «вперёд»"),
                                       *([("ropt", "Правый Option")] if MAC else [])]),
-    ("engine", "Мозг", [("claude", "Claude"), ("codex", "Codex (ChatGPT)"), ("gemini", "Gemini"),
-                        ("openrouter", "OpenRouter"), ("ollama", "Ollama, на этом ПК")]),
-    ("backup", "Запасные ИИ", [("claude", "Claude"), ("codex", "Codex (ChatGPT)"),
-                               ("gemini", "Gemini"), ("openrouter", "OpenRouter"),
-                               ("ollama", "Ollama, на этом ПК")]),
+    ("engine", "Мозг", BRAINS), ("backup", "Запасные ИИ", BRAINS),
     ("mode", "Модель", [("fast", "Быстрая"), ("normal", "Обычная"), ("smart", "Самая умная")]),
     ("think", "Как думает", [("auto", "Автоматически"), ("off", "Отвечает сразу"),
                              ("some", "Недолго думает"), ("deep", "Думает тщательно")]),

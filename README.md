@@ -12,12 +12,12 @@ Written in Python from scratch. Interface and commands in English and Russian.
 <tr>
 <td align="center" width="25%"><h3>2.8 s</h3>to open Notepad and type a greeting<br><sub>Claude, one spoken phrase</sub></td>
 <td align="center" width="25%"><h3>32 ms</h3>from the key press to a live microphone<br><sub>closed again on release</sub></td>
-<td align="center" width="25%"><h3>5</h3>AIs that take over from each other<br><sub>same task, same spot</sub></td>
-<td align="center" width="25%"><h3>$0</h3>on top of what you already have<br><sub>your subscription or a free tier</sub></td>
+<td align="center" width="25%"><h3>11</h3>AIs that take over from each other<br><sub>same task, same spot</sub></td>
+<td align="center" width="25%"><h3>$0</h3>on top of what you already have<br><sub>with a subscription or a free tier</sub></td>
 </tr>
 </table>
 
-<p align="center"><img alt="version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
+<p align="center"><img alt="version 2.1.0" src="https://img.shields.io/badge/version-2.1.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
 
 <p align="center"><a href="https://github.com/lozanovvv/downdraft-win/releases/latest/download/Downdraft-Setup.exe"><img alt="DOWNLOAD FOR WINDOWS" src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-ff8a4c?style=for-the-badge"></a> <a href="https://github.com/lozanovvv/downdraft-mac"><img alt="MAC VERSION" src="https://img.shields.io/badge/MAC_VERSION-17222b?style=for-the-badge&logo=apple&logoColor=white"></a></p>
 
@@ -34,6 +34,7 @@ Written in Python from scratch. Interface and commands in English and Russian.
 | Say | It will |
 |---|---|
 | “Open Notepad and write a shopping list” | open the app while you are still talking, then type |
+| “What is the weather in Dubai?” | look it up, answer aloud and close the page |
 | “Tell me when the download is done” | watch that window, even when it is covered |
 | “Show me where dark mode is” | circle the place instead of clicking |
 | “Hold W for three seconds” | hold the key and let go on “stop” |
@@ -48,10 +49,13 @@ Pick a main one and any number of spares. When a limit runs out, the next AI tak
 | **Claude** | your Claude subscription | included in it |
 | **Codex** | your ChatGPT account | included in it |
 | **Gemini** | a key from Google AI Studio | free tier |
+| **DeepSeek**, **Grok**, **Qwen**, **Kimi**, **GLM**, **Mistral** | your key from the service | paid from your balance there |
 | **OpenRouter** | a key, free models only | free tier |
 | **Ollama** | runs on your computer | free, no limits |
 
 Keys are kept in the password store of the system, never in files.
+
+Paid services charge you for every request, so set a spending limit in their account.
 
 ## Voices
 
@@ -91,6 +95,6 @@ Answers are spoken on your computer, in the language of the answer. Four voices,
 
 - [Full guide, in Russian](docs/GUIDE.ru.md)
 - Code is under the MIT licence. The Piper voice engine is installed separately and is GPL-3.0. English voices are in the public domain. The Russian voice paired with Bryce is for non-commercial use only (CC BY-NC-SA 4.0).
-- Not affiliated with Anthropic, OpenAI, Google, OpenRouter or Ollama.
+- Not affiliated with any of the AI services named here.
 
 <p align="right"><sub>by lozanovvv_</sub></p>

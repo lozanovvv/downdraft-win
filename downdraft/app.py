@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit, QMessageBox
 
 from . import __version__, config, eyes, fast, keys, setup, ui, update, win, words
 from .api_engine import SITES
-from .brain import Brain, quiet_children
+from .brain import TITLES, Brain, quiet_children
 from .config import log
 from .ears import Ears
 from .hands import Hands
@@ -517,16 +517,19 @@ class App(QObject):
             return True
         # by lozanovvv_
         webbrowser.open(site["page"])
+        about = "Снимки экрана будут уходить в этот сервис. " + (
+            "Запросы оплачиваются\nс вашего баланса в нём, поставьте там лимит расходов."
+            if site.get("paid") else
+            "На бесплатных условиях он может\nиспользовать их для улучшения своих продуктов.")
         value, ok = QInputDialog.getText(
             None, "Downdraft", tr(f"Ключ {site['title']}. Страница, где он создаётся, открыта в "
-            "браузере.\n\nСнимки экрана будут уходить в этот сервис. На бесплатных условиях "
-            "он может\nиспользовать их для улучшения своих продуктов."), QLineEdit.Password)
+                                  f"браузере.\n\n{about}"), QLineEdit.Password)
         if ok and value.strip():
             keys.put(name, value.strip())
+            # by lozanovvv_
             return True
         return False
 
-    # by lozanovvv_
     def _backup(self, name):
         """Включает или убирает запасной ИИ."""
         spare = list(self.cfg["backup"])
@@ -534,10 +537,10 @@ class App(QObject):
             spare.remove(name)
         else:
             if name in SITES and not self._ask_key(name):
+                # by lozanovvv_
                 self._shown()
                 return
             spare.append(name)
-            # by lozanovvv_
             threading.Thread(target=self._prepare, args=(name,), daemon=True).start()
         self.cfg["backup"] = spare
         self.cfg.save()
@@ -545,21 +548,21 @@ class App(QObject):
 
     def _prepare(self, name):
         try:
+            # by lozanovvv_
             if not setup.installed(name):
-                self.s_status.emit(f"Скачиваю {setup.NAMES[name]}. Это займёт несколько минут.")
+                self.s_status.emit(f"Скачиваю {TITLES[name]}. Это займёт несколько минут.")
                 setup.install(name)
-                # by lozanovvv_
-                self.s_status.emit(f"{setup.NAMES[name]} установлен. Для входа выберите его в "
+                self.s_status.emit(f"{TITLES[name]} установлен. Для входа выберите его в "
                                    "строке «Мозг» и нажмите «Войти».")
         except Exception as e:
             log.exception("install %s", name)
-            self.s_state.emit("error", f"Не удалось установить {setup.NAMES[name]}: {e}")
+            self.s_state.emit("error", f"Не удалось установить {TITLES[name]}: {e}")
 
     def _setting(self, key, value):
+        # by lozanovvv_
         if key == "backup":
             self._backup(value)
             return
-        # by lozanovvv_
         if key == "engine" and value in SITES and not self._ask_key(value):
             self._shown()
             return
@@ -567,10 +570,10 @@ class App(QObject):
             self._allow_all(value)
             return
         self.cfg[key] = value
+        # by lozanovvv_
         self.cfg.save()
         self._shown()
         if key == "engine":
-            # by lozanovvv_
             threading.Thread(target=self._switch, args=(value,), daemon=True).start()
         elif key == "talk":
             self.panel.by_button = value == "button"
@@ -578,10 +581,10 @@ class App(QObject):
             self.ears.close()
             if value == "open" and self.panel.isVisible():
                 self._mic_on()
+            # by lozanovvv_
             self._look_state()
             if value == "button":
                 self.panel.appear()
-                # by lozanovvv_
                 self.panel.say(f"Говорить по кнопке: {ui.key_name(self.cfg['talk_key'])} или кружок. "
                                "Держите, пока говорите, или нажмите один раз на одну фразу.",
                                about_settings=True)
@@ -589,10 +592,10 @@ class App(QObject):
             self._stream()
         elif key in ("mode", "think"):
             self.brain.reload()
+        # by lozanovvv_
         elif key == "hearing":
             self.ears.retune()
         elif key == "interface":
-            # by lozanovvv_
             words.now = value
             self.panel.retitle()
             self.tray.retitle()
@@ -600,10 +603,10 @@ class App(QObject):
         elif key == "updates":
             self.updater.now.set()
         elif key == "voice":
+            # by lozanovvv_
             self.mouth.choose()
         elif key == "autostart":
             config.set_autostart(value)
-        # by lozanovvv_
         elif key == "microphone" and self.ears.listening.is_set():
             self.ears.close()
             self._mic_on()
@@ -611,10 +614,10 @@ class App(QObject):
     def _stream(self):
         for w in (self.panel, self.overlay):
             ui.on_stream(w, self.cfg["on_stream"])
+    # by lozanovvv_
 
     def _sign_in(self):
         self.panel.appear()
-        # by lozanovvv_
         name = self.cfg["engine"]
         if name in SITES:           # здесь вход это ключ: спрашиваем новый
             keys.drop(name)
@@ -622,21 +625,21 @@ class App(QObject):
                 self.brain.login()
             return
         self.panel.say("Открываю вход в браузере. Подтвердите его под своим аккаунтом.")
+        # by lozanovvv_
         self.brain.login()
 
     def _switch(self, engine):
-        # by lozanovvv_
         """Новый «мозг»: при первом выборе его нужно скачать."""
-        name = setup.NAMES[engine]
+        name = TITLES[engine]
         try:
             if not setup.installed(engine):
                 self.s_status.emit(f"Скачиваю {name}. Это займёт несколько минут.")
                 setup.install(engine)
             self.s_status.emit(f"Теперь думает {name}.")
+        # by lozanovvv_
         except Exception as e:
             log.exception("install %s", engine)
             self.s_state.emit("error", f"Не удалось установить {name}: {e}")
-            # by lozanovvv_
             return
         self.brain.reload()
 
@@ -644,10 +647,10 @@ class App(QObject):
         self.brain.stop()
         self.ears.close()
         self.tray.hide()
+        # by lozanovvv_
         QTimer.singleShot(200, QApplication.quit)
 
 
-# by lozanovvv_
 def main():
     config.setup_logging()
     win.dpi_aware()
@@ -655,10 +658,10 @@ def main():
     config.Config()             # язык программы нужен уже для первого сообщения
     lock = win.alone()
     if lock is None:
+        # by lozanovvv_
         win.alert(tr("Downdraft уже запущен. Значок находится "
                   + ("в строке меню." if MAC else "в трее.")))
         return 0
-    # by lozanovvv_
     qt = QApplication(sys.argv)
     qt.setApplicationName("Downdraft")
     qt.setWindowIcon(ui.icon())
@@ -666,10 +669,10 @@ def main():
     if MAC:
         win.no_dock_icon()
         missing = win.permissions()
+        # by lozanovvv_
         if missing:
             log.warning("missing permissions: %s", missing)
     app = App(hidden="--hidden" in sys.argv)
-    # by lozanovvv_
     code = qt.exec()
     del app, lock
     return code

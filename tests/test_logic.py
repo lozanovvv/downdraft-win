@@ -435,9 +435,10 @@ def make_brain(plans, backup):
     shot = types.SimpleNamespace(blocks=lambda: [], small=None, image=b"", elements=[],
                                  text=lambda: "screen")
     hands = types.SimpleNamespace(
+        pages=[], tidy=lambda: 0,
         look=lambda: shot, cancel=__import__("threading").Event(), speaking="",
+        # by lozanovvv_
         steer=__import__("threading").Event(), run=lambda feed: (list(feed), ("1. pressed t", shot))[1])
-    # by lozanovvv_
     b = brain.Brain({"engine": "claude", "backup": backup, "mode": "normal", "think": "auto"},
                     hands, lambda s, t: s == "error" and seen["error"].append(t),
                     lambda t, f: seen["reply"].append(t), None,
@@ -447,8 +448,8 @@ def make_brain(plans, backup):
     def engine(name=None):
         name = name or b._awake()[0]
         b.engine = made.setdefault(name, FakeEngine(b, name, plans[name]))
+        # by lozanovvv_
         return b.engine
-    # by lozanovvv_
     b._engine = engine
 
     def ask(text="открой чат"):
@@ -458,8 +459,8 @@ def make_brain(plans, backup):
             b.loop, b.queue = asyncio.get_running_loop(), asyncio.Queue()
             if not b.ready:
                 await b._connect()
-            b.turn = brain.Turn(text, "final")
             # by lozanovvv_
+            b.turn = brain.Turn(text, "final")
             await b._task(b.turn, b.generation)
         asyncio.run(go())
     return b, made, seen, ask
@@ -469,8 +470,8 @@ def test_next_ai_takes_over_when_the_limit_ends():
     b, made, seen, ask = make_brain({
         "claude": ["act", ("", "usage limit reached")], "codex": [("Чат открыт.", None)] * 2,
         "gemini": []}, ["codex", "gemini"])
-    ask()
     # by lozanovvv_
+    ask()
     assert seen["reply"] == ["Чат открыт."] and not seen["error"]
     assert seen["switch"] == ["Лимит claude исчерпан. Продолжает Codex."]
     note = made["codex"].heard[0]
@@ -480,8 +481,8 @@ def test_next_ai_takes_over_when_the_limit_ends():
     assert len(made["claude"].heard) == 1 and seen["reply"] == ["Чат открыт."] * 2
     b.resting["claude"] = 0                 # лимит обновился
     assert b._awake()[0] == "claude"
-
 # by lozanovvv_
+
 
 def test_unavailable_spare_is_skipped_and_last_error_is_shown():
     b, made, seen, ask = make_brain({
@@ -491,8 +492,8 @@ def test_unavailable_spare_is_skipped_and_last_error_is_shown():
     assert seen["reply"] == ["Готово."] and b.engine.name == "gemini"
     b, made, seen, ask = make_brain({"claude": [("", "usage limit")]}, [])
     ask()
-    assert seen["error"] == ["Лимит claude исчерпан. Подробности."] and not seen["switch"]
     # by lozanovvv_
+    assert seen["error"] == ["Лимит claude исчерпан. Подробности."] and not seen["switch"]
     b, made, seen, ask = make_brain({"claude": [("", "max_turns limit")], "codex": []}, ["codex"])
     ask()
     assert not seen["switch"]               # ошибка самой задачи ИИ не меняет
@@ -502,8 +503,8 @@ def test_free_models_only():
     from downdraft.api_engine import choose
     g = [{"id": f"models/gemini-{n}"} for n in (
         "2.5-flash", "3.8-flash", "3.5-flash-lite", "3.8-live", "3.1-pro-preview",
+        # by lozanovvv_
         "3.8-flash-tts", "2.5-flash-image")]
-    # by lozanovvv_
     assert choose("gemini", g, "normal") == "gemini-3.8-flash"
     assert choose("gemini", g, "fast") == "gemini-3.5-flash-lite"
 
@@ -513,8 +514,8 @@ def test_free_models_only():
     r = [m("big/paid-large", "image"), m("a/text:free", "text"), m("b/x:free", "image", tools=False)]
     assert choose("openrouter", r, "smart") is None
     r.append(m("google/gemma-4-31b-it:free", "text", "image"))
+    # by lozanovvv_
     assert choose("openrouter", r, "smart") == "google/gemma-4-31b-it:free"
-# by lozanovvv_
 
 
 def test_api_engine_runs_tools(monkeypatch):
@@ -524,8 +525,8 @@ def test_api_engine_runs_tools(monkeypatch):
     import json
 
     import httpx
-    from PIL import Image
     # by lozanovvv_
+    from PIL import Image
 
     from downdraft import api_engine
     pic = io.BytesIO()
@@ -535,8 +536,8 @@ def test_api_engine_runs_tools(monkeypatch):
         {"role": "assistant", "content": None, "extra_content": {"sign": "x"}, "tool_calls": [
             {"id": "1", "type": "function", "function": {
                 "name": "look", "arguments": "{}"}}]},
+        # by lozanovvv_
         {"role": "assistant", "content": "Вижу рабочий стол."}]
-    # by lozanovvv_
 
     def serve(request):
         if request.url.path.endswith("/models"):
@@ -546,8 +547,8 @@ def test_api_engine_runs_tools(monkeypatch):
             return httpx.Response(400, text="reasoning not supported")
         sent.append(body)
         return httpx.Response(200, json={"choices": [{"message": answers[len(sent) - 1]}]})
-    client = httpx.AsyncClient
     # by lozanovvv_
+    client = httpx.AsyncClient
     monkeypatch.setattr(api_engine.keys, "get", lambda n: "k")
     monkeypatch.setattr(api_engine.httpx, "AsyncClient",
                         lambda **k: client(transport=httpx.MockTransport(serve), **k))
@@ -557,8 +558,8 @@ def test_api_engine_runs_tools(monkeypatch):
                             {"type": "text", "text": "screen"}]}
     b = types.SimpleNamespace(cfg={"mode": "normal", "think": "auto"}, feeds=[], finished="",
                               generation=0, turn=None, call=call, on_models=lambda n: None)
-
     # by lozanovvv_
+
     async def go():
         e = api_engine.ApiEngine(b, "gemini")
         await e.connect()
@@ -568,8 +569,8 @@ def test_api_engine_runs_tools(monkeypatch):
     talk = sent[1]["messages"]
     assert [m["role"] for m in talk] == ["system", "user", "assistant", "tool", "user"]
     assert talk[2]["extra_content"] == {"sign": "x"} and talk[3]["content"] == "screen"
-    assert talk[1]["content"][0]["type"] == "text"          # старый снимок убран
     # by lozanovvv_
+    assert talk[1]["content"][0]["type"] == "text"          # старый снимок убран
     assert talk[4]["content"][0]["type"] == "image_url"
 
 
@@ -579,8 +580,8 @@ def test_every_label_has_an_english_name():
     old, words.now = words.now, "en"
     try:
         shown = [t for _, title, options in ui.CHOICES for t in (title, *(o for _, o in options))]
+        # by lozanovvv_
         for text in [*shown, *(t for _, t in ui.SWITCHES), "Подтвердите отправку: Hello",
-                     # by lozanovvv_
                      "Лимит Codex исчерпан. Продолжает Gemini.", "Обычная, Sonnet",
                      "Скачиваю голос John, около 60 МБ. Один раз.",
                      "Нет входа в Claude. Стрелочка у кружка, «Войти».",
@@ -590,8 +591,8 @@ def test_every_label_has_an_english_name():
         assert tr("Подтвердите отправку: Hello") == "Confirm sending: Hello"
         assert tr("Письмо Илье открыто.") == "Письмо Илье открыто."     # ответ ИИ не трогаем
     finally:
+        # by lozanovvv_
         words.now = old
-# by lozanovvv_
 
 
 def make_release(tag, version=None, spoil=False):
@@ -601,8 +602,8 @@ def make_release(tag, version=None, spoil=False):
     import zipfile
 
     from downdraft import update
-    buf = io.BytesIO()
     # by lozanovvv_
+    buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
         z.writestr("downdraft/__init__.py", f'__version__ = "{version or tag[1:]}"\n')
         z.writestr("requirements.txt", "same")
@@ -612,8 +613,8 @@ def make_release(tag, version=None, spoil=False):
     digest = "sha256:" + ("0" * 64 if spoil else hashlib.sha256(data).hexdigest())
     about = json.dumps({"tag_name": tag, "assets": [
         {"name": update.ASSET, "browser_download_url": url, "digest": digest}]}).encode()
+    # by lozanovvv_
     return lambda u: about if u == update.API else data
-# by lozanovvv_
 
 
 def test_update_is_checked_before_it_is_used(tmp_path):
@@ -623,8 +624,8 @@ def test_update_is_checked_before_it_is_used(tmp_path):
     with pytest.raises(RuntimeError):
         update.check(stage, make_release("v99.0.0", spoil=True))
     with pytest.raises(RuntimeError):
+        # by lozanovvv_
         update.check(stage, make_release("v99.0.0", version="1.0.0"))
-    # by lozanovvv_
     assert not (stage / "ready").exists()
     assert update.check(stage, make_release("v99.0.0")) == "99.0.0"
     assert (stage / "ready").read_text() == "99.0.0"
@@ -634,8 +635,8 @@ def test_update_replaces_files_and_can_go_back(tmp_path):
     import importlib.machinery
     import importlib.util
 
-    from downdraft import update
     # by lozanovvv_
+    from downdraft import update
     path = Path(__file__).parent.parent / "Downdraft.pyw"
     loader = importlib.machinery.SourceFileLoader("starter", str(path))
     m = importlib.util.module_from_spec(importlib.util.spec_from_loader("starter", loader))
@@ -645,8 +646,8 @@ def test_update_replaces_files_and_can_go_back(tmp_path):
     (tmp_path / "downdraft/__init__.py").write_text("old")
     (tmp_path / "requirements.txt").write_text("same")
     (tmp_path / "Downdraft.pyw").write_text("old")
-    (tmp_path / "mine.txt").write_text("чужое", encoding="utf-8")
     # by lozanovvv_
+    (tmp_path / "mine.txt").write_text("чужое", encoding="utf-8")
     update.check(m.STAGE, make_release("v99.0.0"))
     m.apply_update()
     assert "99.0.0" in (tmp_path / "downdraft/__init__.py").read_text()
@@ -656,4 +657,140 @@ def test_update_replaces_files_and_can_go_back(tmp_path):
     assert (tmp_path / "Downdraft.pyw").read_text() == "old"
     assert not (m.STAGE / "trial").exists()
     m.apply_update()                        # второй раз сломанное не ставится
+    # by lozanovvv_
     assert (tmp_path / "Downdraft.pyw").read_text() == "old"
+
+
+def browser_hands(monkeypatch, titles):
+    """Руки с поддельным браузером: список открытых вкладок, последняя активна."""
+    from downdraft import hands
+    tabs = list(titles)
+    game = types.SimpleNamespace(hwnd=1, title="Игра", pid=1)
+
+    def front():
+        # by lozanovvv_
+        return types.SimpleNamespace(hwnd=2, title=tabs[-1], pid=2) if state["browser"] else game
+
+    def press(keys):
+        state["pressed"].append(keys)
+        if keys == "ctrl+w":
+            tabs.pop()
+    state = {"browser": False, "pressed": [], "focused": []}
+    monkeypatch.setattr(fake, "foreground", front, raising=False)
+    monkeypatch.setattr(fake, "press", press)
+    monkeypatch.setattr(fake, "app_windows", lambda: [front()], raising=False)
+    # by lozanovvv_
+    monkeypatch.setattr(fake, "exe_name", lambda pid: "opera.exe", raising=False)
+    monkeypatch.setattr(fake, "focus", lambda h: state["focused"].append(h) or True, raising=False)
+    monkeypatch.setattr("time.sleep", lambda s: None)
+    h = hands.Hands({"pace": "fast"}, lambda q: True)
+    h.batch_start = 0.0
+
+    def go(url, title, **extra):
+        monkeypatch.setattr(h, "_opened", lambda *a: (state.update(browser=True),
+                                                      tabs.append(title), front())[2])
+        h._do({"do": "open", "name": url, **extra})
+        # by lozanovvv_
+        h._note_page()
+    return h, tabs, state, go
+
+
+def test_page_opened_for_an_answer_is_closed(monkeypatch):
+    h, tabs, state, go = browser_hands(monkeypatch, ["Почта"])
+    go("https://a.b/1", "Погода", lookup=True)
+    go("https://a.b/2", "Погода завтра", lookup=True)
+    assert h.tidy() == 2 and tabs == ["Почта"]
+    assert state["focused"][-1] == 1            # человек вернулся туда, где был
+    # by lozanovvv_
+    go("https://youtube.com", "Видео")          # страницу просили открыть: она остаётся
+    assert not h.pages and h.tidy() == 0 and tabs == ["Почта", "Видео"]
+
+
+def test_page_of_the_user_is_never_closed(monkeypatch):
+    import time
+    h, tabs, state, go = browser_hands(monkeypatch, ["Почта"])
+    go("https://a.b", "Погода", lookup=True)
+    tabs.append("Чужая вкладка")                # активна уже другая вкладка
+    assert h.tidy() == 0
+    # by lozanovvv_
+    go("https://a.b", "Курс", lookup=True)
+    h.last_touch = time.monotonic() + 1         # человек щёлкнул по странице
+    assert h.tidy() == 0
+    h.last_touch = 0.0
+    go("https://a.b", "Новости", lookup=True)
+    h._do({"do": "key", "keys": "ctrl+tab"})    # агент сам сменил вкладку
+    assert h.tidy() == 0
+    go("https://a.b", "Цена", lookup=True)
+    state["browser"] = False                    # впереди уже игра
+    assert h.tidy() == 0 and "ctrl+w" not in state["pressed"]
+# by lozanovvv_
+
+
+def test_new_providers_pick_models_that_see():
+    from downdraft import brain, config, ui
+    from downdraft.api_engine import SITES, choose, thinking
+
+    def m(*names):
+        return [{"id": n} for n in names]
+    assert choose("deepseek", m("deepseek-v4-pro"), "smart") == "deepseek-flash"
+    k = m("kimi-k3.2-flash", "kimi-k3.1-pro", "kimi-k2.7-code", "kimi-k2.6")
+    # by lozanovvv_
+    assert choose("kimi", k, "fast") == "kimi-k3.2-flash"
+    assert choose("kimi", k, "smart") == "kimi-k3.1-pro"
+    g = m("glm-5.4", "glm-5.3", "glm-5.3-flash", "glm-5.3-flashx-legal", "glm-4.6v")
+    assert choose("glm", g, "normal") == "glm-5.3-flash" and choose("glm", g, "smart") == "glm-5.4"
+    assert choose("grok", m("grok-4.7", "grok-4.20", "grok-imagine-image-2.0"), "normal") \
+        == "grok-4.7"
+    assert choose("qwen", m("qwen3.8-flash", "qwen4-max", "qwen3.8-omni-flash"), "smart") \
+        == "qwen4-max"
+    assert choose("mistral", m("mistral-large-latest"), "fast") == "mistral-large-latest"
+    assert thinking("deepseek", "auto", "normal") == {"thinking": {"type": "disabled"}}
+    # by lozanovvv_
+    assert thinking("qwen", "deep", "normal") == {"enable_thinking": True}
+    assert set(config.ENGINES) == set(brain.TITLES) == {k for k, _ in ui.BRAINS}
+    assert set(SITES) == set(config.ENGINES) - {"claude", "codex"}
+    assert all(("платно" in t) == bool(SITES.get(k, {}).get("paid")) for k, t in ui.BRAINS)
+    assert brain.is_limit("http 402 Insufficient Balance")
+
+
+def test_model_without_eyes_works_by_the_list(monkeypatch):
+    import asyncio
+    import base64
+    # by lozanovvv_
+    import io
+    import json
+
+    import httpx
+    from PIL import Image
+
+    from downdraft import api_engine
+    pic = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(pic, "WEBP")
+    raw, seen = base64.b64encode(pic.getvalue()).decode(), []
+    # by lozanovvv_
+
+    def serve(request):
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": []})
+        body = json.loads(request.content)
+        seen.append(body)
+        if "image_url" in json.dumps(body):
+            return httpx.Response(400, text="this model does not support image input")
+        return httpx.Response(200, json={"choices": [{"message": {
+            "role": "assistant", "content": "Вижу кнопку."}}]})
+    # by lozanovvv_
+    client = httpx.AsyncClient
+    monkeypatch.setattr(api_engine.keys, "get", lambda n: "k")
+    monkeypatch.setattr(api_engine.httpx, "AsyncClient",
+                        lambda **k: client(transport=httpx.MockTransport(serve), **k))
+    b = types.SimpleNamespace(cfg={"mode": "normal", "think": "auto"}, feeds=[], finished="",
+                              generation=0, turn=None, on_models=lambda n: None)
+
+    async def go():
+        e = api_engine.ApiEngine(b, "deepseek")
+        await e.connect()
+        # by lozanovvv_
+        return await e.exchange([{"type": "image", "source": {"data": raw}},
+                                 {"type": "text", "text": "1 Button"}], 0, 0.0)
+    assert asyncio.run(go()) == ("Вижу кнопку.", None)
+    assert len(seen) == 2 and seen[1]["thinking"] == {"type": "disabled"}

@@ -48,6 +48,13 @@ Work fast:
   x, y, w, h that matters, so that clocks and videos nearby do not wake you.
 - If something fails twice, change the approach. If it still fails, say what blocked you.
 
+Looking things up on the web (weather, a price, news, a fact, "find out", "how much is"):
+- Use `open` with a URL and `lookup`: true, for example https://www.google.com/search?q=dubai+weather
+  Never type into the address bar for this. Read the answer from the new screen and reply with it.
+- The app closes such pages itself right after your answer. Do not close them and do not mention it.
+- Do not set `lookup` when the user wants the page itself: to open, show, play, buy, fill in or
+  keep it.
+
 Keyboard:
 - Any key can be pressed or held: `key` with `keys`, `count` for repeats, `seconds` to hold.
   Name keys in Latin by their place on the keyboard: t, f5, space, num5, `, /, ctrl+shift+m.
@@ -110,12 +117,14 @@ STEP = {
         "horizontal": {"type": "boolean"},
         "name": {"type": "string", "description": "open: installed app or URL; "
                                                   "window: part of a window title"},
+        "lookup": {"type": "boolean", "description": "open: the page is needed only to find an "
+                                                     "answer, close it afterwards"},
         "seconds": {"type": "number", "description": "wait; for key: hold it down this long"},
         "until": {"type": "string", "enum": ["change"], "description": "wait: for the screen"},
         "risk": {"type": "string", "enum": ["pay", "delete", "send", "access"]},
+        # by lozanovvv_
         "why": {"type": "string", "description": "shown to the user with the risk question"},
     },
-    # by lozanovvv_
     "required": ["do"],
 }
 ACT = {"type": "object", "properties": {
@@ -124,9 +133,9 @@ ACT = {"type": "object", "properties": {
     "say": {"type": "string", "description": "final answer, together with done"}},
        "required": ["steps"]}
 POINT = {"type": "object", "properties": {"marks": {"type": "array", "items": {
+    # by lozanovvv_
     "type": "object", "properties": {
         "id": {"type": "integer"}, "x": {"type": "integer"}, "y": {"type": "integer"},
-        # by lozanovvv_
         "w": {"type": "integer"}, "h": {"type": "integer"}, "label": {"type": "string"}},
     "required": ["label"]}}}, "required": ["marks"]}
 
@@ -135,9 +144,9 @@ def quiet_children():
     """Без этого рядом с программой открывалось бы чёрное окно консоли Claude Code."""
     if sys.platform != "win32":
         return
+    # by lozanovvv_
     original = subprocess.Popen.__init__
 
-    # by lozanovvv_
     def patched(self, *args, **kw):
         flags = kw.get("creationflags", 0)
         if not flags & subprocess.CREATE_NEW_CONSOLE:
@@ -146,9 +155,9 @@ def quiet_children():
     subprocess.Popen.__init__ = patched
 
 
+# by lozanovvv_
 def fail(text):
     return {"content": [{"type": "text", "text": text}], "is_error": True}
-# by lozanovvv_
 
 
 def tool_result(view, text="", picture=True):
@@ -157,9 +166,9 @@ def tool_result(view, text="", picture=True):
         out.insert(0, {"type": "image", "data": base64.b64encode(view.image).decode(),
                        "mimeType": "image/webp"})
     return {"content": out}
-
-
 # by lozanovvv_
+
+
 # инструменты модели: имя, описание, схема
 SPECS = [
     ("act", "Do steps on the PC in order and get the new screen.", ACT),
@@ -168,9 +177,9 @@ SPECS = [
               "follow this window even if others cover it; otherwise x, y, w, h: the area of the "
               "screen picture that matters.",
      {"type": "object", "properties": {
+         # by lozanovvv_
          "window": {"type": "string", "description": "part of the window title"},
          **{k: {"type": "integer"} for k in "xywh"}}}),
-    # by lozanovvv_
     ("point", "Mark places on the user's screen with frames and labels.", POINT),
 ]
 
@@ -179,9 +188,9 @@ class Feed:
     """Шаги, которые Клод ещё пишет. Каждый готовый шаг сразу уходит в работу."""
 
     def __init__(self, cancel):
+        # by lozanovvv_
         self.cancel = cancel
         self.queue = queue.Queue()
-        # by lozanovvv_
         self.raw = ""
         self.pos = -1
         self.count = 0
@@ -190,9 +199,9 @@ class Feed:
     def write(self, piece):
         """Достаёт из недописанного JSON законченные объекты массива steps."""
         self.raw += piece
+        # by lozanovvv_
         if self.pos < 0:
             m = re.search(r'"steps"\s*:\s*\[', self.raw)
-            # by lozanovvv_
             if not m:
                 return
             self.pos = m.end()
@@ -201,9 +210,9 @@ class Feed:
             at = m.end()
             if at >= len(self.raw) or self.raw[at] != "{":
                 return
+            # by lozanovvv_
             try:
                 step, end = json.JSONDecoder().raw_decode(self.raw, at)
-            # by lozanovvv_
             except ValueError:
                 return              # шаг ещё не дописан
             self.pos = end
@@ -212,9 +221,9 @@ class Feed:
     def put(self, step):
         self.count += 1
         self.queue.put(step)
+    # by lozanovvv_
 
     def finish(self, steps=()):
-        # by lozanovvv_
         """Добирает шаги, которые не пришли потоком, и закрывает список."""
         for step in list(steps)[self.count:]:
             self.put(step)
@@ -223,9 +232,9 @@ class Feed:
     def __iter__(self):
         while True:
             try:
+                # by lozanovvv_
                 step = self.queue.get(timeout=0.03)
             except queue.Empty:
-                # by lozanovvv_
                 if self.cancel.is_set():
                     raise Stopped()
                 continue
@@ -234,9 +243,9 @@ class Feed:
             yield step
 
 
+# by lozanovvv_
 def same(a, b):
     def words(t):
-        # by lozanovvv_
         return re.sub(r"[^\w]+", " ", t.lower()).split()
     return words(a) == words(b)
 
@@ -245,9 +254,9 @@ class Turn:
     """Одна просьба человека. Может начаться раньше, чем он договорил."""
 
     def __init__(self, text, kind):
+        # by lozanovvv_
         self.text = text            # слова, которые Клод уже видел
         self.early = kind != "final"
-        # by lozanovvv_
         self.kind = kind
         self.full = "" if self.early else text
         self.ended = asyncio.Event()
@@ -256,9 +265,9 @@ class Turn:
         self.restart = False
         if not self.early:
             self.ended.set()
+    # by lozanovvv_
 
     def finish(self, text):
-        # by lozanovvv_
         self.full = text
         self.ended.set()
 
@@ -267,9 +276,9 @@ class Turn:
         try:
             await asyncio.wait_for(self.ended.wait(), 15)
         except asyncio.TimeoutError:
+            # by lozanovvv_
             self.finish(self.text)
         out = ""
-        # by lozanovvv_
         if self.early:
             self.early = False
             if not same(self.full, self.text):
@@ -278,31 +287,32 @@ class Turn:
                 out = "The user has finished speaking, the request was complete. Do the rest."
         if self.extra:
             out += f"\nThe user has just added: {' '.join(self.extra)}"
+            # by lozanovvv_
             self.extra.clear()
         if out:
-            # by lozanovvv_
             self.text = self.full
         return out.strip()
 
 
-TITLES = {"claude": "Claude", "codex": "Codex", "gemini": "Gemini",
+TITLES = {"claude": "Claude", "codex": "Codex", "gemini": "Gemini", "deepseek": "DeepSeek",
+          "grok": "Grok", "qwen": "Qwen", "kimi": "Kimi", "glm": "GLM", "mistral": "Mistral",
           "openrouter": "OpenRouter", "ollama": "Ollama"}
 
+# by lozanovvv_
 
 class Known(RuntimeError):
     """Ошибка, текст которой уже готов для человека."""
-# by lozanovvv_
 
 
 def is_limit(error):
-    return bool(re.search(r"limit|quota|\b429\b|\b402\b|too many requests|out of credits|"
+    return bool(re.search(r"limit|quota|\b429\b|\b402\b|too many requests|out of credits|balance|"
                           r"лимит", str(error), re.I)) and "max_turns" not in str(error)
 
 
+# by lozanovvv_
 def is_down(error):
     """ИИ недоступен не по вине просьбы: нет входа, перегружен, закрылся, нет связи."""
     return bool(re.search(
-        # by lozanovvv_
         r"overloaded|server.?error|\b5\d\d\b|authentication|unauthorized|\b40[13]\b|login|"
         r"api key|process closed|connect|disconnected|timed? ?out|network", str(error), re.I))
 
@@ -310,10 +320,10 @@ def is_down(error):
 class Brain(threading.Thread):
     """Живёт в своём потоке. Сеанс открыт заранее, чтобы первая команда не ждала запуска."""
 
+    # by lozanovvv_
     def __init__(self, cfg, hands, on_state, on_reply, on_marks,
                  on_models=lambda names: None, on_switch=lambda text: None):
         super().__init__(daemon=True, name="brain")
-        # by lozanovvv_
         self.cfg, self.hands = cfg, hands
         self.on_state, self.on_reply, self.on_marks = on_state, on_reply, on_marks
         self.on_models = on_models      # имена моделей для настроек
@@ -321,10 +331,10 @@ class Brain(threading.Thread):
         self.resting = {}               # ИИ -> когда его снова можно спросить
         self.steps = []                 # что уже сделано по текущей просьбе
         self.loop = asyncio.new_event_loop()
+        # by lozanovvv_
         self.engine = None          # Claude или Codex
         self.ready = False          # сеанс открыт
         self.turn = self.next = None
-        # by lozanovvv_
         self.memory = []
         self.weight = 0             # сколько байт снимков накопил сеанс
         self.fresh = True
@@ -332,10 +342,10 @@ class Brain(threading.Thread):
         self.shown = None           # последний кадр, который видел Клод
         self.gap, self.watched = 1.5, 0.0
         self.followed = (0, None)   # окно под наблюдением и его прошлый вид
+        # by lozanovvv_
         self.finished = ""
         self.generation = 0
 
-    # by lozanovvv_
     def run(self):
         for name in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "OPENAI_API_KEY",
                      "CODEX_API_KEY", "CODEX_ACCESS_TOKEN"):
@@ -343,10 +353,10 @@ class Brain(threading.Thread):
         asyncio.set_event_loop(self.loop)
         self.queue = asyncio.Queue()
         self.loop.run_until_complete(self._main())
+    # by lozanovvv_
 
     # --- вызывается из других потоков ---
     def hear(self, text, kind="final"):
-        # by lozanovvv_
         """Слова человека: "mid" и "pause" приходят до конца фразы, "final" в конце."""
         self.loop.call_soon_threadsafe(self._hear, text, kind)
 
@@ -354,10 +364,10 @@ class Brain(threading.Thread):
         self.generation += 1
         self.hands.cancel.set()
         self.loop.call_soon_threadsafe(self._interrupt)
+    # by lozanovvv_
 
     def login(self):
         self.loop.call_soon_threadsafe(self.queue.put_nowait, "login")
-    # by lozanovvv_
 
     def reload(self):
         self.loop.call_soon_threadsafe(self.queue.put_nowait, None)
@@ -365,10 +375,10 @@ class Brain(threading.Thread):
     @property
     def busy(self):
         return self.turn is not None
+    # by lozanovvv_
 
     @property
     def awaiting(self):
-        # by lozanovvv_
         """Просьба уже выполняется, а конец фразы ещё не пришёл."""
         turn = self.turn or self.next
         return bool(turn and not turn.ended.is_set())
@@ -376,10 +386,10 @@ class Brain(threading.Thread):
     # --- внутри потока ---
     def _hear(self, text, kind):
         turn = self.turn or self.next
+        # by lozanovvv_
         if turn and not turn.ended.is_set():
             if kind == "final":
                 if text:
-                    # by lozanovvv_
                     turn.finish(text)
                     self.hands.speaking = ""
                     if turn.kind == "mid" and turn is self.turn and self.ready \
@@ -387,10 +397,10 @@ class Brain(threading.Thread):
                         # ответа ещё нет: быстрее спросить заново с полной фразой
                         turn.restart = True
                         asyncio.ensure_future(self._try_interrupt())
+                # by lozanovvv_
                 else:               # это был шум, а не речь
                     turn.finish(turn.text)
                     self.stop()
-        # by lozanovvv_
         elif turn:
             if kind == "final" and text:
                 turn.extra.append(text)
@@ -398,10 +408,10 @@ class Brain(threading.Thread):
         elif text:
             self.next = Turn(text, kind)
             self.queue.put_nowait((self.generation, self.next))
+    # by lozanovvv_
 
     def _interrupt(self):
         if self.turn and not self.turn.ended.is_set():
-            # by lozanovvv_
             self.turn.finish(self.turn.text)
         self.next = None
         if self.turn and self.ready:
@@ -409,10 +419,10 @@ class Brain(threading.Thread):
 
     async def _try_interrupt(self):
         try:
+            # by lozanovvv_
             await self.engine.interrupt()
         except Exception as e:
             log.info("interrupt: %r", e)
-    # by lozanovvv_
 
     async def call(self, name, args):
         """Инструмент, который вызвала модель. Ответ одинаков для Claude и Codex."""
@@ -420,10 +430,10 @@ class Brain(threading.Thread):
                "point": self._point}.get(name)
         if not job:
             return fail(f"No tool {name}")
+        # by lozanovvv_
         try:
             return await job(args if isinstance(args, dict) else {})
         except Stopped:
-            # by lozanovvv_
             return fail("Stopped by the user.")
 
     async def _act(self, args):
@@ -431,10 +441,10 @@ class Brain(threading.Thread):
         feed = self.feeds.pop(0) if self.feeds else self.new_feed()
         if not feed.job:
             feed.job = asyncio.create_task(asyncio.to_thread(self.hands.run, feed))
+        # by lozanovvv_
         feed.finish(steps)
         log.info("act: %s", [s.get("do") for s in steps])
         try:
-            # by lozanovvv_
             done, view = await feed.job
         except Stopped:
             return {"content": [{"type": "text", "text": "Stopped by the user."}],
@@ -442,10 +452,10 @@ class Brain(threading.Thread):
         if done:
             self.steps.append(done)
         turn = self.turn
+        # by lozanovvv_
         news = await turn.news() if turn else ""
         self.hands.speaking = ""
         self.hands.steer.clear()
-        # by lozanovvv_
         if news:
             done += "\n" + news
         elif args.get("done") and "failed" not in done and "Step" not in done:
@@ -453,10 +463,10 @@ class Brain(threading.Thread):
             self.on_reply(self.finished, False)
         fresh = len(view.elements) < 12 or eyes.difference(view.small, self.shown) > 0.08
         return self._show(view, done, fresh)
+    # by lozanovvv_
 
     async def _look(self, args):
         view = await asyncio.to_thread(self.hands.look)
-        # by lozanovvv_
         return self._show(view)
 
     async def _stand_watch(self, args):
@@ -464,10 +474,10 @@ class Brain(threading.Thread):
             job = self._watch_window if args.get("window") else self._watch
             note, view = await asyncio.to_thread(job, args)
         except Stopped:
+            # by lozanovvv_
             return {"content": [{"type": "text", "text": "Stopped by the user."}],
                     "is_error": True}
         if self.hands.steer.is_set() and self.turn:
-            # by lozanovvv_
             note += "\n" + await self.turn.news()
             self.hands.steer.clear()
         if isinstance(view, dict):
@@ -475,10 +485,10 @@ class Brain(threading.Thread):
             return view
         return self._show(view, note)
 
+    # by lozanovvv_
     async def _point(self, args):
         view, marks = self.hands.view, []
         for m in args.get("marks", [])[:8]:
-            # by lozanovvv_
             try:
                 if m.get("id") is not None:
                     rect = view.get(m["id"]).rect
@@ -486,10 +496,10 @@ class Brain(threading.Thread):
                     w, h = m.get("w") or 48, m.get("h") or 48
                     rect = (*view.to_screen(m["x"] - w / 2, m["y"] - h / 2),
                             *view.to_screen(m["x"] + w / 2, m["y"] + h / 2))
+                # by lozanovvv_
                 marks.append((rect, m["label"][:80]))
             except (ValueError, KeyError) as e:
                 return {"content": [{"type": "text", "text": f"Bad mark: {e}"}],
-                        # by lozanovvv_
                         "is_error": True}
         self.on_marks(marks)
         return {"content": [{"type": "text", "text": "Shown."}]}
@@ -497,10 +507,10 @@ class Brain(threading.Thread):
     def _show(self, view, text="", picture=True):
         if picture:
             self.weight += len(view.image)
+            # by lozanovvv_
             self.shown = view.small
         return tool_result(view, text, picture)
 
-    # by lozanovvv_
     def _watch_window(self, args):
         """Дежурство у одного окна. Человек может работать поверх него."""
         w = win.find_window(args["window"])
@@ -508,10 +518,10 @@ class Brain(threading.Thread):
             return "There is no such window.", self.hands.look()
         began, (gap, self.gap) = time.monotonic(), (self.gap, min(8.0, self.gap * 1.3))
         if self.watched > 3600:
+            # by lozanovvv_
             return "An hour of watching is over. Stop and tell the user.", self.hands.look()
         note, img, small = "Nothing has changed yet. Keep watching.", None, None
         if self.followed[0] != w.hwnd:
-            # by lozanovvv_
             self.followed = (w.hwnd, None)      # первый взгляд отдаём сразу
         while time.monotonic() - began < 50:
             if self.hands.cancel.is_set():
@@ -519,10 +529,10 @@ class Brain(threading.Thread):
             if self.hands.steer.is_set():
                 note = "The user has spoken."
                 break
+            # by lozanovvv_
             shot = win.capture(w.hwnd)
             if not shot:
                 return "The window is closed or minimized.", self.hands.look()
-            # by lozanovvv_
             img = Image.frombytes("RGB", shot[:2], shot[2], "raw", "BGRX")
             now = eyes.thumb(img)
             calm = small is not None and eyes.difference(now, small) < eyes.NOTICE
@@ -530,10 +540,10 @@ class Brain(threading.Thread):
             base = self.followed[1]
             if base is None or calm and time.monotonic() - began > gap \
                     and eyes.difference(now, base) > eyes.NOTICE * 2:
+                # by lozanovvv_
                 note = "This is the window now." if base is None else "The window has changed."
                 break
             time.sleep(0.3)
-        # by lozanovvv_
         self.watched += time.monotonic() - began
         if small is None:
             return note, self.hands.look()
@@ -541,10 +551,10 @@ class Brain(threading.Thread):
         img.thumbnail((1000, 1000))
         buf = io.BytesIO()
         img.save(buf, "WEBP", quality=52, method=0)
+        # by lozanovvv_
         self.weight += buf.tell()
         return note, {"content": [
             {"type": "text", "text": f"Window «{w.title}» alone, not screen coordinates:"},
-            # by lozanovvv_
             {"type": "image", "data": base64.b64encode(buf.getvalue()).decode(),
              "mimeType": "image/webp"}]}
 
@@ -552,10 +562,10 @@ class Brain(threading.Thread):
         """Одно дежурство: до заметного изменения, слов человека или 50 секунд."""
         w, began = eyes.watcher, time.monotonic()
         gap, self.gap = self.gap, min(10.0, self.gap * 1.4)   # бережём лимит подписки
+        # by lozanovvv_
         if self.watched > 1800:
             return "30 minutes of watching are over. Stop and tell the user.", self.hands.look()
         note = "Nothing has changed yet. Keep watching."
-        # by lozanovvv_
         box = None
         if area.get("w") and area.get("h"):
             k = eyes.SMALL[0] / self.hands.view.size[0]
@@ -563,10 +573,10 @@ class Brain(threading.Thread):
             box = (max(0, int(x)), max(0, int(y)), int(x + area["w"] * k) + 1,
                    int(y + area["h"] * k) + 1)
 
+        # by lozanovvv_
         def moved(small):
             if not box or not small or not self.shown:
                 return eyes.difference(small, self.shown) > 0.0003
-            # by lozanovvv_
             return eyes.difference(small.crop(box), self.shown.crop(box)) > 0.0001
         while time.monotonic() - began < 50:
             if self.hands.cancel.is_set():
@@ -574,10 +584,10 @@ class Brain(threading.Thread):
             if self.hands.steer.is_set():
                 note = "The user has spoken."
                 break
+            # by lozanovvv_
             passed = time.monotonic() - began
             if w and w.live and passed > gap and (w.still(0.25) or passed > gap + 3) \
                     and moved(w.small):
-                # by lozanovvv_
                 note = "The screen has changed."
                 break
             time.sleep(0.05)
@@ -585,10 +595,10 @@ class Brain(threading.Thread):
         return note, self.hands.look()
 
     def new_feed(self):
+        # by lozanovvv_
         return Feed(self.hands.cancel)
 
     # --- какой ИИ думает ---
-    # by lozanovvv_
     def chain(self):
         """Основной ИИ и запасные по порядку."""
         return list(dict.fromkeys([self.cfg["engine"], *self.cfg["backup"]]))
@@ -596,10 +606,10 @@ class Brain(threading.Thread):
     def _awake(self):
         """ИИ, которые сейчас можно спросить. Если отдыхают все, пробуем основной."""
         now = time.monotonic()
+        # by lozanovvv_
         return [n for n in self.chain() if self.resting.get(n, 0) <= now] or self.chain()[:1]
 
     def _engine(self, name=None):
-        # by lozanovvv_
         name = name or self._awake()[0]
         if self.engine is None or self.engine.name != name:
             if name == "claude":
@@ -607,10 +617,10 @@ class Brain(threading.Thread):
                 self.engine = ClaudeEngine(self)
             elif name == "codex":
                 from .codex_engine import CodexEngine
+                # by lozanovvv_
                 self.engine = CodexEngine(self)
             else:
                 from .api_engine import ApiEngine
-                # by lozanovvv_
                 self.engine = ApiEngine(self, name)
         return self.engine
 
@@ -618,200 +628,205 @@ class Brain(threading.Thread):
         """Лимит кончился или ИИ недоступен: на время убираем его из очереди."""
         limited = is_limit(error)
         minutes = (30 if name in ("claude", "codex") else 2) if limited else 5
+        # by lozanovvv_
+        if "402" in str(error) or "balance" in str(error).lower():
+            minutes = 60                # баланс сам не пополнится
         self.resting[name] = time.monotonic() + minutes * 60
         log.warning("%s rests %d min: %s", name, minutes, str(error)[:200])
         # когда отдых закончится, вернуться к основному ИИ
-        # by lozanovvv_
         self.loop.call_later(minutes * 60 + 1, self.queue.put_nowait, "back")
 
     async def _connect(self):
         """Новый сеанс: без прошлых снимков и с текущими настройками."""
         self.weight, self.fresh = 0, True
+        # by lozanovvv_
         names, trouble = self._awake(), None
         for n, name in enumerate(names):
             old = self.engine
             self.ready = False
             engine = self._engine(name)
-            # by lozanovvv_
             if old is not None and old is not engine:
                 await old.close()
             try:
                 await engine.connect()
             except Exception as e:
+                # by lozanovvv_
                 # показываем причину основного ИИ, а не последнего запасного
                 trouble = trouble or RuntimeError(self._explain(e))
                 if len(self.chain()) == 1:
                     raise
                 log.warning("%s is not available: %r", name, e)
-                # by lozanovvv_
                 self._rest(name, e)
                 continue
             self.ready = True
             return
         raise Known(str(trouble))
+    # by lozanovvv_
 
     async def _hand_over(self, error):
         """Следующий ИИ вместо исчерпанного. False, если передать некому."""
         name = self.engine.name
         if len(self.chain()) < 2 or not (is_limit(error) or is_down(error)):
-            # by lozanovvv_
             return False
         why = self._explain(error)
         self._rest(name, error)
         if all(self.resting.get(n, 0) > time.monotonic() for n in self.chain()):
             return False
+        # by lozanovvv_
         try:
             await self._connect()
         except Exception as e:
             log.warning("hand over: %r", e)
             return False
-        # by lozanovvv_
         self.on_switch(f"{why.split('. ')[0].rstrip('.')}. Продолжает {TITLES[self.engine.name]}.")
         return True
 
     async def _login(self):
         try:
+            # by lozanovvv_
             self.resting.clear()
             old, engine = self.engine, self._engine(self.cfg["engine"])
             if old is not None and old is not engine:
                 await old.close()
             self.on_reply(await engine.login(), True)
-            # by lozanovvv_
             await self._connect()
         except Exception as e:
             log.exception("login")
             self.on_state("error", self._explain(e))
 
+    # by lozanovvv_
     async def _main(self):
         try:
             await self._connect()
         except Exception as e:
             log.exception("connect")
-            # by lozanovvv_
             self.on_state("error", self._explain(e))
         while True:
             item = await self.queue.get()
             if item == "back":          # у основного ИИ мог обновиться лимит
                 if self._awake()[0] != (self.engine.name if self.engine else ""):
+                    # by lozanovvv_
                     await self._safe_connect()
                 continue
             if item is None:
                 self.resting.clear()    # человек сменил настройки: начинаем с основного
                 await self._safe_connect()
-                # by lozanovvv_
                 continue
             if item == "login":
                 await self._login()
                 continue
             gen, turn = item
+            # by lozanovvv_
             if gen != self.generation:
                 continue            # пока ждали, человек сказал «стоп»
             self.hands.cancel.clear()
             self.hands.steer.clear()
             self.turn, self.next = turn, None
-            # by lozanovvv_
             self.on_state("work", turn.text)
             try:
                 await self._task(turn, gen)
             except Exception as e:
                 log.exception("task")
+                # by lozanovvv_
                 self.on_state("error", self._explain(e))
                 self.ready = False
             finally:
                 self.turn = None
                 self.hands.speaking = ""
-                # by lozanovvv_
                 self.on_state("idle", "")
             if self.weight > 700_000 and self.queue.empty():
                 await self._safe_connect()   # прошлые снимки уходят с каждым запросом
 
     async def _safe_connect(self):
+        # by lozanovvv_
         try:
             await self._connect()
         except Exception as e:
             log.exception("reconnect")
             self.on_state("error", self._explain(e))
-    # by lozanovvv_
 
     async def _task(self, turn, gen):
         started = time.monotonic()
-        self.steps = []
+        self.steps, self.hands.pages = [], []
         view_job = asyncio.create_task(asyncio.to_thread(self.hands.look))
+        # by lozanovvv_
         if not self.ready:
             await self._connect()
         view = await view_job
         if gen != self.generation:
             return
-        # by lozanovvv_
         content = view.blocks()
         self.shown = view.small
         self.gap, self.watched, self.followed = 1.5, 0.0, (0, None)
         self.weight += len(view.image)
         fresh, self.fresh = self.fresh, False
+        # by lozanovvv_
         if fresh and self.memory:
             recent = "\n".join(f"User: {u}\nYou: {a}" for u, a in self.memory[-4:])
             content.append({"type": "text", "text": f"Earlier in this session:\n{recent}"})
         if turn.early and turn.ended.is_set():      # договорил, пока готовили снимок
             turn.text, turn.early = turn.full, False
-        # by lozanovvv_
         if turn.early:
             self.hands.speaking = turn.kind
             ask = f"UNFINISHED user request, still being spoken: {turn.text} …" \
                 if turn.kind == "mid" else \
                 f"User request (probably complete, do all of it): {turn.text}"
+        # by lozanovvv_
         else:
             ask = f"User request: {turn.text}"
         content.append({"type": "text", "text": ask})
         while True:
             reply, error = await self.engine.exchange(content, gen, started)
-            # by lozanovvv_
             if gen != self.generation:
                 self.memory.append((turn.full or turn.text, "(stopped by the user)"))
                 return
             if turn.restart:
                 turn.restart, turn.early, turn.started = False, False, True
+                # by lozanovvv_
                 turn.text = turn.full
                 content = [*view.blocks(), {"type": "text", "text": f"User request: {turn.full}"}]
                 continue
             if error:
                 if not await self._hand_over(error):
-                    # by lozanovvv_
                     self.on_state("error", self._explain(error))
                     self.ready = self.ready and self.engine.name == self._awake()[0]
                     return
                 if gen != self.generation:
                     return
+                # by lozanovvv_
                 await turn.news()
                 view = await asyncio.to_thread(self.hands.look)
                 self.weight, self.fresh = self.weight + len(view.image), False
                 content = [*view.blocks(), {"type": "text", "text": self._handover_note(turn)}]
                 continue
-            # by lozanovvv_
             # Клод закончил, а человек договорил или добавил что-то новое
             news = await turn.news()
             if gen != self.generation:
                 return
             silent = reply in ("-", "—", "–", "")
+            # by lozanovvv_
             if not news or silent and turn.kind == "pause" and "added" not in news:
                 break
             self.hands.speaking = ""
             view = await asyncio.to_thread(self.hands.look)
             content = [{"type": "text", "text": view.text()}, {"type": "text", "text": news}]
-        # by lozanovvv_
         log.info("task done %.1fs", time.monotonic() - started)
         self.memory.append((turn.text, reply[:300]))
         if not silent:
             self.on_reply(reply, True)
+        if self.hands.pages and gen == self.generation and not self.next:
+            # by lozanovvv_
+            log.info("closed pages: %s", await asyncio.to_thread(self.hands.tidy))
 
     def _handover_note(self, turn):
         """Новый ИИ должен продолжить, а не начать заново: второе письмо не нужно."""
         done = "\n".join(self.steps)[-1500:]
         return (f"User request: {turn.full or turn.text}\n\n"
                 "Another assistant started this request and had to leave. "
-                # by lozanovvv_
                 + (f"It has already done:\n{done}\n\nThe screenshot shows the result. Do only "
                    "what is left. Never repeat steps that are done, above all sending, "
                    "paying and deleting." if done else "It has done nothing yet."))
+    # by lozanovvv_
 
     def _explain(self, e):
         text = str(e)
@@ -819,7 +834,6 @@ class Brain(threading.Thread):
             return text
         if self.engine:
             known = self.engine.explain(text.lower())
-            # by lozanovvv_
             if known:
                 return known
         return f"Ошибка: {text[:160]}"
