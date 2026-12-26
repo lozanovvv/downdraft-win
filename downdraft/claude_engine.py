@@ -8,6 +8,7 @@ from claude_agent_sdk import (AssistantMessage, ClaudeAgentOptions, ClaudeSDKCli
 from . import config, keys
 from .brain import PROMPT, SPECS
 from .config import log
+# by lozanovvv_
 
 MODES = {
     "fast": {"model": "haiku", "effort": None, "thinking": {"type": "disabled"}},
@@ -18,6 +19,7 @@ OFF, FREE = {"type": "disabled"}, {"type": "adaptive"}
 
 
 def choose(mode, think):
+    # by lozanovvv_
     """Модель и глубина размышления. «Автоматически» берёт настройку самой модели."""
     out = dict(MODES[mode])
     if think == "off":
@@ -28,6 +30,7 @@ def choose(mode, think):
     elif think != "auto":
         out.update(thinking=FREE, effort="medium" if think == "some" else "high")
     return out
+# by lozanovvv_
 
 
 class ClaudeEngine:
@@ -38,6 +41,7 @@ class ClaudeEngine:
         self.access = brain.cfg["claude_access"]
         self.client = None
 
+    # by lozanovvv_
     def _key(self):
         """Ключ API, если человек выбрал его вместо подписки."""
         if self.access != "api":
@@ -48,6 +52,7 @@ class ClaudeEngine:
         return {"ANTHROPIC_API_KEY": key}
 
     def _options(self):
+        # by lozanovvv_
         mode = choose(self.brain.cfg["mode"], self.brain.cfg["think"])
 
         def make(name, about, schema):
@@ -58,6 +63,7 @@ class ClaudeEngine:
         return ClaudeAgentOptions(
             tools=[], allowed_tools=[f"mcp__pc__{name}" for name, *_ in SPECS],
             mcp_servers={"pc": create_sdk_mcp_server("pc", tools=[make(*s) for s in SPECS])},
+            # by lozanovvv_
             strict_mcp_config=True, setting_sources=[], system_prompt=PROMPT,
             permission_mode="dontAsk", model=mode["model"], effort=mode["effort"],
             thinking=mode["thinking"], include_partial_messages=True, max_turns=150,
@@ -68,6 +74,7 @@ class ClaudeEngine:
         client = ClaudeSDKClient(self._options())
         await client.connect()
         self.client = client
+        # by lozanovvv_
         self.brain.on_models({"fast": "Haiku", "normal": "Sonnet", "smart": "Opus"})
 
     async def close(self):
@@ -78,6 +85,7 @@ class ClaudeEngine:
             except Exception as e:
                 log.info("disconnect: %r", e)
 
+    # by lozanovvv_
     async def interrupt(self):
         await self.client.interrupt()
 
@@ -88,6 +96,7 @@ class ClaudeEngine:
             return "Ключ Claude сохранён."
         from .setup import ROOT, open_login
         await asyncio.to_thread(open_login, ROOT)
+        # by lozanovvv_
         return "Вход в Claude завершён."
 
     async def exchange(self, content, gen, started):
@@ -98,6 +107,7 @@ class ClaudeEngine:
 
         async def message():
             yield {"type": "user", "message": {"role": "user", "content": content},
+                   # by lozanovvv_
                    "parent_tool_use_id": None}
         await self.client.query(message())
         reply, first, error, writing = "", True, None, None
@@ -108,6 +118,7 @@ class ClaudeEngine:
                     log.info("first token %.2fs", time.monotonic() - started)
                     first = False
                     if b.turn:
+                        # by lozanovvv_
                         b.turn.started = True
                 if ev.get("type") == "message_start":
                     reply = ""
@@ -118,6 +129,7 @@ class ClaudeEngine:
                     writing = b.new_feed() if act else None
                     if act:
                         b.feeds.append(writing)
+                # by lozanovvv_
                 if delta.get("type") == "input_json_delta" and writing \
                         and gen == b.generation:
                     writing.write(delta.get("partial_json", ""))
@@ -128,6 +140,7 @@ class ClaudeEngine:
                             asyncio.to_thread(b.hands.run, writing))
                 if delta.get("type") == "text_delta":
                     reply += delta["text"]
+            # by lozanovvv_
             elif isinstance(msg, AssistantMessage) and msg.error:
                 error = msg.error
             elif isinstance(msg, ResultMessage):
@@ -138,6 +151,7 @@ class ClaudeEngine:
         return (b.finished or reply).strip(), error
 
     def explain(self, e):
+        # by lozanovvv_
         if self.access == "api":
             if any(w in e for w in ("credit", "balance", "limit", "429")):
                 return "Claude: закончился лимит или баланс."
@@ -148,6 +162,7 @@ class ClaudeEngine:
         if any(w in e for w in ("limit", "429")):
             return "Лимит подписки Claude исчерпан. Быстрые команды продолжают работать."
         if "max_turns" in e:
+            # by lozanovvv_
             return "Задача слишком длинная. Скажите «продолжай» или разбейте её на части."
         if any(w in e for w in ("network", "connect", "timed out", "enotfound")):
             return "Нет связи с Claude. Проверьте интернет и VPN."

@@ -8,6 +8,7 @@ import time
 
 import httpx
 from PIL import Image
+# by lozanovvv_
 
 from . import keys
 from .brain import PROMPT, SPECS
@@ -18,6 +19,7 @@ SITES = {
                   "page": "https://console.anthropic.com/settings/keys"},
     "openai": {"title": "OpenAI", "url": "https://api.openai.com/v1", "paid": True,
                "page": "https://platform.openai.com/api-keys"},
+    # by lozanovvv_
     "gemini": {"title": "Gemini", "url": "https://generativelanguage.googleapis.com/v1beta/openai",
                "page": "https://aistudio.google.com/apikey"},
     "deepseek": {"title": "DeepSeek", "url": "https://api.deepseek.com", "paid": True,
@@ -28,6 +30,7 @@ SITES = {
              "url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
              "page": "https://modelstudio.console.alibabacloud.com"},
     "kimi": {"title": "Kimi", "url": "https://api.moonshot.ai/v1", "paid": True,
+             # by lozanovvv_
              "page": "https://platform.kimi.ai"},
     "glm": {"title": "GLM", "url": "https://api.z.ai/api/paas/v4", "paid": True,
             "page": "https://z.ai/manage-apikey/apikey-list"},
@@ -38,6 +41,7 @@ SITES = {
     "ollama": {"title": "Ollama", "url": "http://127.0.0.1:11434/v1", "page": ""},
 }
 # Какие модели годятся: имя целиком. Только те, что видят картинки. Берётся самая новая.
+# by lozanovvv_
 FIT = {
     "openai": {"fast": r"gpt-[\d.]+-luna", "normal": r"gpt-[\d.]+-terra",
                "smart": r"gpt-[\d.]+-(astra|sol)"},
@@ -48,6 +52,7 @@ FIT = {
     "kimi": {"fast": r"kimi-k[\d.]+-flash", "normal": r"kimi-k[\d.]+-flash",
              "smart": r"kimi-k[\d.]+(-pro)?"},
     "glm": {"fast": r"glm-[\d.]+(-flashx?|v)", "normal": r"glm-[\d.]+(-flashx?|v)",
+            # by lozanovvv_
             "smart": r"glm-5\.[4-9]|glm-[\d.]+(-flashx?|v)"},
     "mistral": {"fast": r"(mistral-small|ministral-14b)-latest", "normal": r"mistral-medium-latest",
                 "smart": r"mistral-large-latest"},
@@ -58,6 +63,7 @@ FALLBACK = {"openai": "gpt-6.1-terra", "grok": "grok-4.7", "qwen": "qwen3.8-flas
 EFFORT = {"off": "minimal", "some": "medium", "deep": "high"}
 ROUNDS = 80                 # предел обращений на одну просьбу
 
+# by lozanovvv_
 
 def key_site(cfg, name):
     """Чей ключ нужен этому ИИ. Пустая строка: ключ не нужен, вход по подписке."""
@@ -68,6 +74,7 @@ def key_site(cfg, name):
     return name
 
 
+# by lozanovvv_
 def _version(name):
     m = re.search(r"(\d+(?:\.\d+)?)", name)
     return float(m.group(1)) if m else 0.0
@@ -78,6 +85,7 @@ def choose(site, models, mode):
     if site == "gemini":
         names = [m["id"].removeprefix("models/") for m in models]
         names = [n for n in names if re.fullmatch(r"gemini-[\d.]+-flash(-lite)?(-preview)?", n)]
+        # by lozanovvv_
         lite = [n for n in names if "lite" in n]
         full = [n for n in names if "lite" not in n]
         pool = (lite or full) if mode == "fast" else (full or lite)
@@ -88,6 +96,7 @@ def choose(site, models, mode):
                 and "tools" in m.get("supported_parameters", [])]
         order = {"fast": r"nano|26b|mini", "normal": r"gemma|qwen", "smart": r"super|31b|large"}
         return next((n for n in pool if re.search(order[mode], n)), pool[0] if pool else None)
+    # by lozanovvv_
     if site == "deepseek":              # картинки у DeepSeek видит только эта модель
         return "deepseek-flash"
     if site in FIT:
@@ -98,6 +107,7 @@ def choose(site, models, mode):
                 return max(pool, key=lambda n: (_version(n), -len(n)))
         return None
     return next((m["id"] for m in models), None)
+# by lozanovvv_
 
 
 def thinking(site, think, mode):
@@ -108,6 +118,7 @@ def thinking(site, think, mode):
         return {"thinking": {"type": "disabled"}} if quiet else \
             {"thinking": {"type": "enabled"}, "reasoning_effort": effort}
     if site == "qwen":
+        # by lozanovvv_
         return {"enable_thinking": not quiet}
     if site in ("kimi", "grok"):        # совсем без размышления они не умеют
         return {"reasoning_effort": effort}
@@ -118,6 +129,7 @@ def thinking(site, think, mode):
 
 def _jpeg(data):
     """Не все сервисы читают WEBP."""
+    # by lozanovvv_
     buf = io.BytesIO()
     Image.open(io.BytesIO(base64.b64decode(data))).convert("RGB").save(buf, "JPEG", quality=70)
     return {"type": "image_url", "image_url": {
@@ -128,6 +140,7 @@ class ApiEngine:
     access = "api"
 
     def __init__(self, brain, site, name=None):
+        # by lozanovvv_
         self.brain, self.site, self.name = brain, site, name or site
         self.title, self.url = SITES[site]["title"], SITES[site]["url"]
         self.http = None
@@ -138,6 +151,7 @@ class ApiEngine:
         self.blind = False          # модель отказалась от картинок: работаем по списку кнопок
 
     async def connect(self):
+        # by lozanovvv_
         await self.close()
         key = keys.get(self.site) if self.site != "ollama" else "ollama"
         if not key:
@@ -148,6 +162,7 @@ class ApiEngine:
         models = await self._models()
         self.model = choose(self.site, models, mode)
         if not self.model:
+            # by lozanovvv_
             raise RuntimeError("no suitable model")
         self.brain.on_models({m: choose(self.site, models, m) or ""
                               for m in ("fast", "normal", "smart")})
@@ -158,6 +173,7 @@ class ApiEngine:
         if self.site == "ollama":
             root = self.url.removesuffix("/v1")
             found = []
+            # by lozanovvv_
             for m in self._good(await self.http.get(root + "/api/tags")).get("models", []):
                 about = self._good(await self.http.post(root + "/api/show",
                                                         json={"model": m["name"]}))
@@ -168,6 +184,7 @@ class ApiEngine:
         if answer.status_code == 404 and self.site in FALLBACK:
             return [{"id": FALLBACK[self.site]}]        # сервис не показывает список
         return self._good(answer).get("data", [])
+    # by lozanovvv_
 
     @staticmethod
     def _good(answer):
@@ -178,6 +195,7 @@ class ApiEngine:
 
     async def close(self):
         http, self.http = self.http, None
+        # by lozanovvv_
         if http:
             await http.aclose()
 
@@ -188,6 +206,7 @@ class ApiEngine:
     async def login(self):
         await self.connect()
         return f"{self.title} подключён."
+    # by lozanovvv_
 
     async def _ask(self):
         body = {"model": self.model, "messages": self.talk, "tools": [
@@ -198,6 +217,7 @@ class ApiEngine:
         answer = await self.http.post(self.url + "/chat/completions", json=body)
         if answer.status_code in (400, 404, 415, 422):
             if not self.blind and re.search(r"image|vision|multimodal|modalit", answer.text, re.I):
+                # by lozanovvv_
                 log.info("%s does not take pictures", self.model)
                 self.blind = True
                 self._forget_pictures()
@@ -208,6 +228,7 @@ class ApiEngine:
         data = self._good(answer)
         if not data.get("choices"):
             raise RuntimeError(f"empty answer {json.dumps(data.get('error'))[:200]}")
+        # by lozanovvv_
         return data["choices"][0]["message"]
 
     def _forget_pictures(self):
@@ -218,6 +239,7 @@ class ApiEngine:
                                 if c["type"] == "image_url" else c for c in m["content"]]
 
     async def exchange(self, content, gen, started):
+        # by lozanovvv_
         b = self.brain
         b.feeds.clear()
         b.finished = ""
@@ -228,6 +250,7 @@ class ApiEngine:
         if self.blind:
             self._forget_pictures()
         try:
+            # by lozanovvv_
             for n in range(ROUNDS):
                 self.job = asyncio.ensure_future(self._ask())
                 message = await self.job
@@ -238,6 +261,7 @@ class ApiEngine:
                 if gen != b.generation:
                     return "", None
                 # ответ возвращаем дословно: Gemini проверяет в нём свою подпись
+                # by lozanovvv_
                 self.talk.append(message)
                 calls = message.get("tool_calls") or []
                 if not calls:
@@ -248,6 +272,7 @@ class ApiEngine:
                     self.talk.append(await self.job)
                     if gen != b.generation:
                         return "", None
+                # by lozanovvv_
                 if b.finished:          # последний шаг уже подтвердил сам себя
                     self.talk.append({"role": "assistant", "content": "ok"})
                     return b.finished, None
@@ -258,6 +283,7 @@ class ApiEngine:
         except asyncio.CancelledError:
             if gen == b.generation and not (b.turn and b.turn.restart):
                 raise
+            # by lozanovvv_
             self.talk = self.talk[:1]
             return "", None
         except (httpx.HTTPError, RuntimeError, ValueError, KeyError) as e:
@@ -268,6 +294,7 @@ class ApiEngine:
     async def _run(self, call, pictures):
         fn = call["function"]
         try:
+            # by lozanovvv_
             args = json.loads(fn.get("arguments") or "{}")
             out = await self.brain.call(fn["name"], args)
         except ValueError:
@@ -278,14 +305,18 @@ class ApiEngine:
                 text.append(c["text"])
             else:
                 pictures.append(_jpeg(c["data"]))
+        # by lozanovvv_
         return {"role": "tool", "tool_call_id": call.get("id") or fn["name"],
                 "content": "\n".join(text) or "Done."}
 
     def explain(self, e):
         t = self.title
         if "api key missing" in e or "http 401" in e or "http 403" in e or "api key" in e:
+            if self.name == "codex":
+                return "OpenAI: нужен рабочий ключ. Стрелочка у кружка, «Войти»."
             return f"{t}: нужен рабочий ключ. Настройки, «Запасные ИИ», {t}."
         if any(w in e for w in ("http 429", "http 402", "quota", "limit", "balance")):
+            # by lozanovvv_
             if SITES[self.site].get("paid"):
                 return f"{t}: закончился лимит или баланс."
             return f"Бесплатный лимит {t} исчерпан."
@@ -296,6 +327,7 @@ class ApiEngine:
             return "Ollama не запущена." if self.site == "ollama" else f"Нет связи с {t}."
         if "max_turns" in e:
             return "Задача слишком длинная. Разбейте её на части."
+        # by lozanovvv_
         return ""
 
 
@@ -306,6 +338,7 @@ class OpenAiEngine(ApiEngine):
         """Общая запись разговора в том виде, который ждёт Responses API."""
         out = []
         for m in self.talk[1:]:
+            # by lozanovvv_
             if m["role"] == "tool":
                 out.append({"type": "function_call_output", "call_id": m["tool_call_id"],
                             "output": m["content"]})
@@ -316,6 +349,7 @@ class OpenAiEngine(ApiEngine):
                     {"type": "input_text", "text": c["text"]} if c["type"] == "text" else
                     {"type": "input_image", "image_url": c["image_url"]["url"]}
                     for c in m["content"]]})
+        # by lozanovvv_
         return out
 
     async def _ask(self):
@@ -326,6 +360,7 @@ class OpenAiEngine(ApiEngine):
             effort = "low"              # старшие модели совсем без размышления не работают
         body = {"model": self.model, "instructions": PROMPT, "input": self._items(),
                 "store": False, "include": ["reasoning.encrypted_content"], "tools": [
+                    # by lozanovvv_
                     {"type": "function", "name": n, "description": d, "parameters": s,
                      "strict": False} for n, d, s in SPECS]}
         if self.effort_ok:
@@ -336,6 +371,7 @@ class OpenAiEngine(ApiEngine):
             return await self._ask()
         data = self._good(answer)
         if data.get("status") == "failed":
+            # by lozanovvv_
             raise RuntimeError(f"failed {json.dumps(data.get('error'))[:200]}")
         items = data.get("output", [])
         text = "".join(c.get("text", "") for i in items if i["type"] == "message"

@@ -8,6 +8,7 @@ import Quartz as Q
 from . import mac
 from .config import log
 
+# by lozanovvv_
 EVENTS = (Q.kCGEventKeyDown, Q.kCGEventKeyUp, Q.kCGEventFlagsChanged, Q.kCGEventMouseMoved,
           Q.kCGEventLeftMouseDown, Q.kCGEventRightMouseDown, Q.kCGEventOtherMouseDown,
           Q.kCGEventOtherMouseUp, Q.kCGEventLeftMouseDragged, Q.kCGEventScrollWheel)
@@ -18,6 +19,7 @@ class Hooks:
     MOUSE = {"mouse4": 3, "mouse5": 4}
 
     def __init__(self, hands, on_hotkey, on_stop, on_talk=lambda down: None):
+        # by lozanovvv_
         self.hands, self.on_hotkey, self.on_stop, self.on_talk = \
             hands, on_hotkey, on_stop, on_talk
         self.talk_down = False
@@ -28,6 +30,7 @@ class Hooks:
 
     def start(self, hotkey):
         try:
+            # by lozanovvv_
             keys = mac.parse_keys(hotkey)
             self.flags = sum(mac.MODIFIERS[k] for k in keys if k in mac.MODIFIERS)
             main = [k for k in keys if k not in mac.MODIFIERS]
@@ -38,6 +41,7 @@ class Hooks:
             return f"Горячая клавиша {hotkey} не работает: {e}."
         ready = threading.Event()
         threading.Thread(target=self._run, args=(ready,), daemon=True, name="hooks").start()
+        # by lozanovvv_
         ready.wait(3)
         return self.problem
 
@@ -48,6 +52,7 @@ class Hooks:
         self.tap = Q.CGEventTapCreate(Q.kCGSessionEventTap, Q.kCGHeadInsertEventTap,
                                       Q.kCGEventTapOptionDefault, mask, self._event, None)
         if self.tap is None:
+            # by lozanovvv_
             self.problem = "Нужны разрешения: System Settings, Privacy & Security, " \
                            "Accessibility и Screen Recording. Затем перезапустите Downdraft."
             log.warning("event tap refused")
@@ -58,6 +63,7 @@ class Hooks:
         Q.CGEventTapEnable(self.tap, True)
         ready.set()
         Q.CFRunLoopRun()
+    # by lozanovvv_
 
     def _event(self, proxy, kind, event, _):
         """None прячет событие от остальных программ."""
@@ -68,6 +74,7 @@ class Hooks:
             return event
 
     def _look(self, kind, event):
+        # by lozanovvv_
         if kind in (Q.kCGEventTapDisabledByTimeout, Q.kCGEventTapDisabledByUserInput):
             Q.CGEventTapEnable(self.tap, True)
             return False
@@ -78,6 +85,7 @@ class Hooks:
         by_button = cfg["talk"] == "button"
         if kind in (Q.kCGEventKeyDown, Q.kCGEventKeyUp, Q.kCGEventFlagsChanged):
             code = Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventKeycode)
+            # by lozanovvv_
             down = kind == Q.kCGEventKeyDown
             if by_button and self.KEYS.get(cfg["talk_key"]) == code:
                 if kind == Q.kCGEventFlagsChanged:
@@ -88,6 +96,7 @@ class Hooks:
                 return False
             if down:
                 self.hands.last_touch = time.monotonic()
+            # by lozanovvv_
             again = Q.CGEventGetIntegerValueField(event, Q.kCGKeyboardEventAutorepeat)
             held = Q.CGEventGetFlags(event) & sum(mac.MODIFIERS.values())
             if code == self.key and held == self.flags:
@@ -98,6 +107,7 @@ class Hooks:
                 if down and not again:
                     now = time.monotonic()
                     if now - self.last_esc < 1.0:
+                        # by lozanovvv_
                         self.last_esc = 0.0
                         self.on_stop()
                     else:
@@ -108,6 +118,7 @@ class Hooks:
         if kind in (Q.kCGEventOtherMouseDown, Q.kCGEventOtherMouseUp):
             number = Q.CGEventGetIntegerValueField(event, Q.kCGMouseEventButtonNumber)
             if by_button and self.MOUSE.get(cfg["talk_key"]) == number:
+                # by lozanovvv_
                 self._talk(kind == Q.kCGEventOtherMouseDown)
                 return True
         if kind in (Q.kCGEventLeftMouseDown, Q.kCGEventRightMouseDown, Q.kCGEventOtherMouseDown,
@@ -118,6 +129,7 @@ class Hooks:
             pos = (p.x, p.y)
             if kind not in (Q.kCGEventMouseMoved, Q.kCGEventLeftMouseDragged):
                 self.hands.human_touched()
+            # by lozanovvv_
             elif not self.anchor or now - self.anchor[1] > 0.4:
                 self.anchor = (pos, now)
             elif math.dist(pos, self.anchor[0]) > 14:

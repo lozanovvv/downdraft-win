@@ -8,6 +8,7 @@ import time
 from . import eyes, safety, win
 
 PACE = {"slow": 0.45, "normal": 0.03, "fast": 0.0}
+# by lozanovvv_
 
 
 class Stopped(Exception):
@@ -18,6 +19,7 @@ class Yielded(Exception):
     """Человек сам взялся за мышь или клавиатуру."""
 
 
+# by lozanovvv_
 class Hands:
     def __init__(self, cfg, confirm, on_move=lambda x, y: None,
                  on_click=lambda x, y: None):
@@ -28,6 +30,7 @@ class Hands:
         self.lock = threading.Lock()
         self.steer = threading.Event()  # человек добавил слова, пора свериться
         self.speaking = ""              # "mid" или "pause", пока фраза не закончена
+        # by lozanovvv_
         self.last_human = 0.0
         self.working = False
         self.view = None
@@ -38,6 +41,7 @@ class Hands:
     def human_touched(self):
         self.last_human = time.monotonic()
 
+    # by lozanovvv_
     def _check(self):
         if self.cancel.is_set():
             raise Stopped()
@@ -48,6 +52,7 @@ class Hands:
         end = time.monotonic() + seconds
         while True:
             self._check()
+            # by lozanovvv_
             left = end - time.monotonic()
             if left <= 0:
                 return
@@ -58,6 +63,7 @@ class Hands:
         while time.monotonic() - self.last_human < 1.2:
             if self.cancel.is_set():
                 raise Stopped()
+            # by lozanovvv_
             time.sleep(0.05)
 
     def look(self):
@@ -68,6 +74,7 @@ class Hands:
         """Выполняет пачку шагов. Возвращает (что сделано, новый взгляд на экран)."""
         with self.lock:
             done, note, moved = [], "", False
+            # by lozanovvv_
             self.batch_start = time.monotonic()
             self.working = True
             self.target = None
@@ -78,6 +85,7 @@ class Hands:
                     self.look()
                 for n, step in enumerate(steps, 1):
                     self._check()
+                    # by lozanovvv_
                     if moved and any(step.get(k) is not None for k in ("id", "x")):
                         note = "The window changed. Look at the new screen before clicking."
                         break
@@ -88,6 +96,7 @@ class Hands:
                     label = safety.risk_of(step, self.view)
                     if self.speaking and (label or not safety.harmless(step, self.speaking)):
                         note = f"Step {n} was held back until the user finishes the sentence."
+                        # by lozanovvv_
                         break
                     if safety.needs_yes(label, self.cfg.get("allow_all")) \
                             and not self._approve(label, step):
@@ -98,6 +107,7 @@ class Hands:
                     self._sleep(PACE.get(self.cfg["pace"], 0.03))
             except Yielded:
                 win.release_all()
+                # by lozanovvv_
                 self.working = False
                 self.wait_human()
                 note = ("The user moved the mouse or typed, so the remaining steps were "
@@ -108,6 +118,7 @@ class Hands:
             except (ValueError, KeyError, TypeError, RuntimeError, OSError) as e:
                 win.release_all()
                 note = f"Step {len(done) + 1} failed: {e}"
+            # by lozanovvv_
             finally:
                 self.working = False
             eyes.settle()
@@ -118,6 +129,7 @@ class Hands:
 
     def _note_page(self):
         """Запоминает заголовок своей страницы: по нему она узнаётся при закрытии."""
+        # by lozanovvv_
         front = win.foreground()
         if self.pages and front and front.hwnd == self.pages[-1]["hwnd"]:
             self.pages[-1]["title"] = front.title
@@ -128,6 +140,7 @@ class Hands:
         Чужую вкладку закрыть хуже, чем оставить свою. Поэтому при любом сомнении
         страница остаётся: человек что-то нажимал, окно или заголовок уже другие."""
         with self.lock:
+            # by lozanovvv_
             pages, self.pages = self.pages, []
             closed, back = 0, pages[0]["back"] if pages else None
             while pages:
@@ -138,6 +151,7 @@ class Hands:
                 win.press(win.CMD + "+w")
                 closed += 1
                 time.sleep(0.35)
+            # by lozanovvv_
             if closed and back and self.last_touch < time.monotonic() - 1:
                 now = win.foreground()
                 if not now or now.hwnd != back.hwnd:
@@ -148,6 +162,7 @@ class Hands:
         """Проверка опасности смотрит на окно, активное сейчас, а не в начале пачки."""
         self.view.window = win.foreground()
         self.view.exe = win.exe_name(self.view.window.pid) if self.view.window else ""
+    # by lozanovvv_
 
     def _approve(self, label, step):
         what = step.get("why") or self._name(step)
@@ -158,6 +173,7 @@ class Hands:
         self.batch_start = time.monotonic()
         win.yield_focus()
         return ok
+    # by lozanovvv_
 
     def _name(self, step):
         if step.get("id") is not None:
@@ -168,6 +184,7 @@ class Hands:
         if step.get("id") is not None and a == "x":
             return self.view.get(step["id"]).center
         if step.get(a) is None or step.get(b) is None:
+            # by lozanovvv_
             raise ValueError("нужен id или координаты x, y")
         return self.view.to_screen(step[a], step[b])
 
@@ -178,6 +195,7 @@ class Hands:
             self._sleep(1)
             return "waited"
         while w.changed < began:
+            # by lozanovvv_
             self._sleep(0.03)
             if time.monotonic() - began > 8:
                 return "waited 8 s, nothing changed"
@@ -188,6 +206,7 @@ class Hands:
 
     BROWSERS = {"chrome.exe", "msedge.exe", "firefox.exe", "opera.exe", "brave.exe",
                 "browser.exe", "vivaldi.exe", "google chrome", "safari", "firefox", "opera",
+                # by lozanovvv_
                 "brave browser", "microsoft edge", "yandex", "vivaldi", "arc"}
 
     def _opened(self, name, before, top):
@@ -198,6 +217,7 @@ class Hands:
             now = win.app_windows()
             fresh = [w for w in now if w.hwnd not in before]
             if fresh:
+                # by lozanovvv_
                 self._sleep(0.12)               # окно дорисовывается
                 return fresh[0]
             front = win.foreground()
@@ -208,6 +228,7 @@ class Hands:
                     if name.lower() in w.title.lower() or \
                             web and win.exe_name(w.pid) in self.BROWSERS:
                         return w
+        # by lozanovvv_
         return None
 
     def _in_target(self):
@@ -218,6 +239,7 @@ class Hands:
 
     def _glide(self, x, y):
         """Плавный ход курсора: человек видит, куда идёт агент."""
+        # by lozanovvv_
         x0, y0 = win.cursor()
         dist = math.hypot(x - x0, y - y0)
         span = {"slow": 0.5, "normal": 0.09, "fast": 0.0}.get(self.cfg["pace"], 0.09)
@@ -228,6 +250,7 @@ class Hands:
             t = 1 - (1 - t) ** 3
             px, py = round(x0 + (x - x0) * t), round(y0 + (y - y0) * t)
             win.move(px, py)
+            # by lozanovvv_
             self.on_move(px, py)
             time.sleep(1 / 90)
         win.move(x, y)
@@ -238,6 +261,7 @@ class Hands:
         chat = safety.is_chat(self.view)
         for n, ch in enumerate(text):
             self._check()
+            # by lozanovvv_
             if n % 8 == 0:
                 self._in_target()
             if ch == "\n":
@@ -248,6 +272,7 @@ class Hands:
             else:
                 win.type_char(ch)
             time.sleep(0.03)
+    # by lozanovvv_
 
     def _do(self, s):
         kind = s["do"]
@@ -258,6 +283,7 @@ class Hands:
                 raise ValueError("это окно самого Downdraft, его нажимает только человек")
             btn = s.get("button", "left")
             if btn not in win.BUTTONS:
+                # by lozanovvv_
                 raise ValueError(f"нет кнопки мыши {btn}")
             self._glide(x, y)
             self.on_click(x, y)
@@ -268,6 +294,7 @@ class Hands:
                 win.button(btn, False)
                 time.sleep(0.04)
             return "clicked"
+        # by lozanovvv_
         if kind == "type":
             if s.get("id") is not None or s.get("x") is not None:
                 self._do({**s, "do": "click"})
@@ -278,6 +305,7 @@ class Hands:
             self._in_target()
             if s.get("clear"):
                 win.press(win.CMD + "+a")
+                # by lozanovvv_
                 win.press("backspace")
             text = str(s["text"]).replace("\r\n", "\n")
             saved = None if s.get("by_key") else win.clipboard_text()
@@ -288,6 +316,7 @@ class Hands:
                               else text)
             try:
                 self._in_target()
+                # by lozanovvv_
                 win.press(win.CMD + "+v")
                 time.sleep(0.12)    # программа читает буфер не мгновенно
             finally:
@@ -298,6 +327,7 @@ class Hands:
             if re.fullmatch(r"(ctrl|cmd)\+(w|f4)", keys):
                 self.pages.pop()        # модель закрыла страницу сама
             elif re.fullmatch(r"(ctrl|cmd)\+(shift\+)?(t|n|tab|pageup|pagedown|\d|\[|\])", keys):
+                # by lozanovvv_
                 self.pages.clear()      # вкладка сменилась: какая теперь наша, неизвестно
         if kind == "key":
             hold = min(max(float(s.get("seconds") or 0), 0.0), 15.0)
@@ -308,6 +338,7 @@ class Hands:
                     with win.held(s["keys"]):
                         self._sleep(hold)       # «стоп» и рука человека сразу отпускают
                 else:
+                    # by lozanovvv_
                     win.press(s["keys"])
                 time.sleep(0.02)
             if re.search(r"alt|win|cmd|command|option", s["keys"], re.I):
@@ -318,6 +349,7 @@ class Hands:
         if kind == "scroll":
             if s.get("id") is not None or s.get("x") is not None:
                 self._glide(*self._target(s))
+            # by lozanovvv_
             amount = max(-30, min(30, int(s.get("amount", -5))))
             for _ in range(abs(amount)):
                 self._check()
@@ -328,6 +360,7 @@ class Hands:
             start, end = self._target(s), self._target(s, "x2", "y2")
             if win.is_own(*start) or win.is_own(*end):
                 raise ValueError("это окно самого Downdraft, его трогает только человек")
+            # by lozanovvv_
             self._glide(*start)
             win.button("left", True)
             try:
@@ -338,6 +371,7 @@ class Hands:
                     py = round(start[1] + (end[1] - start[1]) * i / 24)
                     win.move(px, py)
                     self.on_move(px, py)
+                    # by lozanovvv_
                     time.sleep(0.012)
                 time.sleep(0.06)
             finally:
@@ -348,6 +382,7 @@ class Hands:
             top = win.foreground()
             name = win.open_target(s["name"])
             w = self._opened(name, before, top)
+            # by lozanovvv_
             if not w or not win.focus(w.hwnd):
                 raise RuntimeError(f"окно «{name}» не вышло на передний план")
             self.target = w.pid
@@ -358,6 +393,7 @@ class Hands:
         if kind == "window":
             q = s["name"].lower()
             for w in win.app_windows():
+                # by lozanovvv_
                 if q in w.title.lower():
                     if not win.focus(w.hwnd):
                         raise RuntimeError("система не дала переключить окно")
@@ -368,5 +404,6 @@ class Hands:
             return self._await_change()
         if kind == "wait":
             self._sleep(min(float(s.get("seconds", 0.5)), 1.5))
+            # by lozanovvv_
             return "waited"
         raise ValueError(f"неизвестное действие {kind}")

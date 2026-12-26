@@ -8,6 +8,7 @@ T = {
         "steps": ["Язык", "ИИ", "Настройка", "Установка"],
         "next": "Далее", "back": "Назад", "install": "Установить", "cancel": "Отменить",
         "close": "Закрыть", "open": "Запустить Downdraft", "again": "Повторить",
+        # by lozanovvv_
         "lang_t": "Язык программы", "lang_s": "Его можно сменить потом в настройках.",
         "lang_ru": "Команды на русском и английском", "lang_en": "Menus and messages in English",
         "ai_t": "Кто будет думать", "ai_s": "Запасные ИИ добавите потом в настройках.",
@@ -18,6 +19,7 @@ T = {
         "access": "Подключение", "access_o": ["По подписке", "По API-ключу, платно"],
         "gemini": "Бесплатный ключ, Google использует снимки экрана",
         "ollama": "На этом компьютере, бесплатно",
+        # by lozanovvv_
         "opt_t": "Настройка", "opt_s": "Всё это меняется и после установки.",
         "talk": "Разговор", "talk_o": ["Слушать всегда", "По кнопке"],
         "voice": "Голос ответа", "voice_o": ["Дмитрий", "Денис", "Ирина", "Без голоса"],
@@ -28,6 +30,7 @@ T = {
         "stages": ["Копирую файлы", "Ставлю Python", "Скачиваю компоненты",
                    "Подключаю видеокарту NVIDIA", "Подключаю ИИ", "Сохраняю настройки",
                    "Скачиваю модели речи и голоса", "Создаю значки"],
+        # by lozanovvv_
         "done_t": "Готово",
         "done_s": "Вызов: Ctrl+Shift+Пробел.\nОстановить: двойной Esc.\nНастройки: стрелочка у кружка вверху экрана.",
         "done_login": "Вход в аккаунт откроется в браузере.",
@@ -38,6 +41,7 @@ T = {
         "space": "На диске мало места: нужно около {} ГБ, свободно {}.",
     },
     "en": {
+        # by lozanovvv_
         "steps": ["Language", "AI", "Options", "Install"],
         "next": "Next", "back": "Back", "install": "Install", "cancel": "Cancel",
         "close": "Close", "open": "Start Downdraft", "again": "Try again",
@@ -48,6 +52,7 @@ T = {
         "other": "Other", "other_c": "DeepSeek, Grok, Qwen, GLM and four more",
         "other_s": "DeepSeek, Grok, Qwen, Kimi, GLM, Mistral, OpenRouter, Ollama",
         "paid": "Your key, paid", "openrouter": "Your key, free models",
+        # by lozanovvv_
         "access": "Connection", "access_o": ["Subscription", "API key, paid"],
         "gemini": "A free key, Google may use the screenshots",
         "ollama": "On this computer, free",
@@ -58,6 +63,7 @@ T = {
         "auto": f"Start with {PC}", "desk": "Desktop icon",
         "models": "Download the models now, about 1.7 GB", "folder": "Folder",
         "change": "Change",
+        # by lozanovvv_
         "run_t": "Installing", "run_s": "This takes a few minutes.",
         "stages": ["Copying files", "Installing Python", "Downloading components",
                    "Setting up the NVIDIA card", "Connecting the AI", "Saving the options",
@@ -68,6 +74,7 @@ T = {
         "done_key": "After it starts, press the arrow next to the circle, then “Sign in”. It asks for an API key there too.",
         "done_mac": "The Mac will ask for Accessibility, Screen Recording and Microphone. Allow them and start the app again.",
         "fail_t": "It did not work", "fail_s": "Your settings are safe. Log:\n",
+        # by lozanovvv_
         "stopped": "Installation cancelled.",
         "space": "Not enough disk space: about {} GB needed, {} free.",
     },

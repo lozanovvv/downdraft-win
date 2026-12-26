@@ -8,6 +8,7 @@ def get(name):
     try:
         import keyring
         return keyring.get_password(PLACE, name) or ""
+    # by lozanovvv_
     except Exception as e:
         log.warning("keyring: %s", type(e).__name__)
         return ""
@@ -18,6 +19,7 @@ def put(name, value):
     keyring.set_password(PLACE, name, value)
 
 
+# by lozanovvv_
 def drop(name):
     try:
         import keyring

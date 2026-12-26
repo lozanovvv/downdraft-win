@@ -8,6 +8,7 @@ EN = {
     "Разговор": "Talking", "Слушать всегда": "Always listen",
     "Говорить по кнопке": "Talk by button", "Кнопка разговора": "Talk button",
     "Мышь, «назад»": "Mouse, back button", "Мышь, «вперёд»": "Mouse, forward button",
+    # by lozanovvv_
     "Правый Option": "Right Option", "Мозг": "Main AI", "Запасные ИИ": "Spare AIs", "Нет": "None",
     "Ollama, на этом ПК": "Ollama, on this computer", "Модель": "Model", "Быстрая": "Fast",
     "Обычная": "Normal", "Самая умная": "Smartest", "Как думает": "Thinking",
@@ -18,6 +19,7 @@ EN = {
     "Быстрое": "Fast", "Точное": "Accurate", "Максимальное (3 ГБ)": "Best (3 GB)",
     "Голос ответа": "Voice", "Выключен": "Off", "Дмитрий": "John", "Денис": "Norman",
     "Руслан": "Bryce", "Ирина": "Kristin", "Голос Mac": "Mac voice",
+    # by lozanovvv_
     "Голос Windows": "Windows voice", "Скорость курсора": "Cursor speed", "Медленно": "Slow",
     "Обычно": "Normal", "Мгновенно": "Instant", "Микрофон": "Microphone", "Системный": "System",
     "Язык программы": "Interface language", "Не найден": "Not found",
@@ -28,6 +30,7 @@ EN = {
     "Язык, микрофон, запуск": "Language, microphone, startup",
     "Downdraft обновлён до версии {}.": "Downdraft was updated to version {}.",
     "Настройки": "Settings",
+    # by lozanovvv_
     "Назад": "Back", "Свернуть настройки": "Close settings", "Скрыть": "Hide", "Войти": "Sign in",
     "Остановить": "Stop", "Выключить микрофон": "Turn the microphone off",
     "Включить микрофон": "Turn the microphone on", "Да, выполнить": "Yes, do it",
@@ -38,6 +41,7 @@ EN = {
     "Включить": "Turn on", "Отмена": "Cancel",
     "Агент перестанет спрашивать перед отправкой, удалением, установкой и выдачей доступа. "
     "Ошибка распознавания тоже будет выполнена сразу.\n\nОплату он по-прежнему подтверждает, "
+    # by lozanovvv_
     "пароли не вводит.\n\nВключить «Всё разрешать»?":
         "The agent will stop asking before it sends, deletes, installs or grants access. "
         "A misheard command will also run at once.\n\nIt still asks before paying and never "
@@ -45,7 +49,10 @@ EN = {
     "платно": "paid", "Другие": "Others", "Другие ИИ": "Other AIs", "Подключение": "Connection",
     "подключение": "connection", "По подписке": "Subscription", "По API-ключу": "API key",
     "Ключ Claude сохранён.": "The Claude key is saved.",
+    "OpenAI: нужен рабочий ключ. Стрелочка у кружка, «Войти».":
+        "OpenAI needs a working key. Press the arrow next to the circle, then “Sign in”.",
     "Claude: нужен рабочий ключ. Стрелочка у кружка, «Войти».":
+        # by lozanovvv_
         "Claude needs a working key. Press the arrow next to the circle, then “Sign in”.",
     "Ключ {}. Страница, где он создаётся, открыта в браузере.\n\nСнимки экрана будут уходить в "
     "этот сервис. Запросы оплачиваются\nс вашего баланса в нём, поставьте там лимит расходов.":
@@ -56,6 +63,7 @@ EN = {
         "Key for {}. The page where you create it is open in the browser.\n\nScreenshots will go "
         "to this service. On free terms it may\nuse them to improve its products.",
     "Downdraft уже запущен. Значок находится в трее.":
+        # by lozanovvv_
         "Downdraft is already running. Its icon is in the tray.",
     "Downdraft уже запущен. Значок находится в строке меню.":
         "Downdraft is already running. Its icon is in the menu bar.",
@@ -66,6 +74,7 @@ EN = {
     "{}. Продолжает {}.": "{}. {} takes over.",
     "Открываю вход в браузере. Подтвердите его под своим аккаунтом.":
         "Opening the sign-in page. Confirm it with your account.",
+    # by lozanovvv_
     "Голос недоступен: {}. Команды можно печатать.":
         "Speech is unavailable: {}. You can type commands.",
     "Голос ещё загружается, подождите.": "Speech is still loading, please wait.",
@@ -76,6 +85,7 @@ EN = {
     "Скачиваю {}. Это займёт несколько минут.": "Downloading {}. This takes a few minutes.",
     "{} установлен. Для входа выберите его в строке «Мозг» и нажмите «Войти».":
         "{} is installed. To sign in, pick it as the main AI and press “Sign in”.",
+    # by lozanovvv_
     "Не удалось установить {}: {}": "Could not install {}: {}",
     "Теперь думает {}.": "{} is thinking now.", "{} подключён.": "{} is connected.",
     "{}: нужен рабочий ключ. Настройки, «Запасные ИИ», {}.":
@@ -86,6 +96,7 @@ EN = {
     "Бесплатный лимит {} исчерпан.": "The free limit of {} has run out.",
     "Задача слишком длинная. Разбейте её на части.": "The task is too long. Split it up.",
     "Задача слишком длинная. Скажите «продолжай» или разбейте её на части.":
+        # by lozanovvv_
         "The task is too long. Say “continue” or split it up.",
     "В Ollama нет модели, которая видит картинки и умеет вызывать инструменты.":
         "Ollama has no model that sees pictures and can call tools.",
@@ -96,6 +107,7 @@ EN = {
     "Нет связи с {}": "No connection to {}", "Нет связи с {}.": "No connection to {}.",
     "Нет входа в {}. Стрелочка у кружка, «Войти».":
         "Not signed in to {}. Press the arrow next to the circle, then “Sign in”.",
+    # by lozanovvv_
     "Нет входа в {}": "Not signed in to {}",
     "Лимит подписки Claude исчерпан. Быстрые команды продолжают работать.":
         "The Claude limit has run out. Quick commands still work.",
@@ -106,6 +118,7 @@ EN = {
     "Вход в Claude завершён.": "Signed in to Claude.",
     "Вход в ChatGPT выполнен. Codex готов.": "Signed in to ChatGPT. Codex is ready.",
     "Вход в ChatGPT не завершён. Повторите: стрелочка у кружка, «Войти».":
+        # by lozanovvv_
         "The ChatGPT sign-in was not finished. Try again: the arrow next to the circle, "
         "then “Sign in”.",
     "Codex не установлен. Выберите его в настройках ещё раз, программа скачает его.":
@@ -116,6 +129,7 @@ EN = {
     "Загружаю распознавание речи. Первый раз это займёт несколько минут.":
         "Loading speech recognition. The first time takes a few minutes.",
     "распознавание речи не запустилось: {}": "speech recognition did not start: {}",
+    # by lozanovvv_
     "Новое распознавание работает.": "The new speech recognition is on.",
     "Максимальной модели не хватило видеопамяти, оставлена точная.":
         "Not enough video memory for the best model, the accurate one stays.",
@@ -126,6 +140,7 @@ EN = {
         "Preparing the best recognition. The first time downloads about 3 GB, the current one "
         "works until then.",
     "Модель речи не скачалась: {}. Работает прежняя.":
+        # by lozanovvv_
         "The speech model was not downloaded: {}. The current one still works.",
     "Ошибка распознавания: {}": "Speech recognition error: {}",
     "Скачиваю голос, около 100 МБ. Один раз.": "Downloading the voice, about 100 MB. Only once.",
@@ -136,6 +151,7 @@ EN = {
     "Горячая клавиша {} не работает: {}.": "The hotkey {} does not work: {}.",
     "сочетание занято другой программой": "another program uses it",
     "нужны модификатор и одна клавиша": "it needs a modifier and one key",
+    # by lozanovvv_
     "Нужны разрешения: System Settings, Privacy & Security, Accessibility и Screen Recording. "
     "Затем перезапустите Downdraft.":
         "Permissions needed: System Settings, Privacy & Security, Accessibility and Screen "
@@ -146,6 +162,7 @@ EN = {
     "окно, вероятно, запущено от администратора, и Windows не пропускает туда нажатия":
         "the window probably runs as administrator and Windows blocks key presses there",
     "macOS не пропускает нажатия. Дайте Downdraft доступ: System Settings, Privacy & Security, "
+    # by lozanovvv_
     "Accessibility":
         "macOS blocks key presses. Allow Downdraft in System Settings, Privacy & Security, "
         "Accessibility",
@@ -156,6 +173,7 @@ EN = {
     "На связи голос mac.": "Mac voice here. Ready for a command.",
 }
 _forms = [(re.compile(re.escape(k).replace(r"\{\}", "(.+?)") + r"\Z", re.S), v)
+          # by lozanovvv_
           for k, v in sorted(EN.items(), key=lambda kv: -len(kv[0])) if "{}" in k]
 
 
@@ -166,6 +184,7 @@ def tr(text):
     if text in EN:
         return EN[text]
     for form, out in _forms:
+        # by lozanovvv_
         m = form.match(text)
         if m:
             return out.format(*(tr(g) for g in m.groups()))

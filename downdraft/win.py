@@ -8,6 +8,7 @@ import threading
 import time
 from contextlib import contextmanager
 from ctypes import wintypes as wt
+# by lozanovvv_
 from dataclasses import dataclass
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
@@ -18,6 +19,7 @@ MAGIC = 0x444F574E  # метка наших событий: хуки отлич�
 NO_WINDOW = 0x08000000
 CMD = "ctrl"
 DEAF = "окно, вероятно, запущено от администратора, и Windows не пропускает туда нажатия"
+# by lozanovvv_
 ULONG_PTR = ctypes.c_size_t
 
 
@@ -28,6 +30,7 @@ class MOUSEINPUT(ctypes.Structure):
 
 class KEYBDINPUT(ctypes.Structure):
     _fields_ = [("wVk", wt.WORD), ("wScan", wt.WORD), ("dwFlags", wt.DWORD),
+                # by lozanovvv_
                 ("time", wt.DWORD), ("dwExtraInfo", ULONG_PTR)]
 
 
@@ -38,6 +41,7 @@ class _U(ctypes.Union):
 class INPUT(ctypes.Structure):
     _anonymous_ = ("u",)
     _fields_ = [("type", wt.DWORD), ("u", _U)]
+# by lozanovvv_
 
 
 class MONITORINFO(ctypes.Structure):
@@ -48,6 +52,7 @@ class MONITORINFO(ctypes.Structure):
 user32.SendInput.argtypes = [wt.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
 user32.SendInput.restype = wt.UINT
 user32.GetForegroundWindow.restype = wt.HWND
+# by lozanovvv_
 user32.MonitorFromWindow.argtypes = [wt.HWND, wt.DWORD]
 user32.MonitorFromWindow.restype = ctypes.c_void_p
 user32.MonitorFromPoint.argtypes = [wt.POINT, wt.DWORD]
@@ -58,6 +63,7 @@ user32.GetWindowTextW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
 user32.GetClassNameW.argtypes = [wt.HWND, wt.LPWSTR, ctypes.c_int]
 user32.IsWindowVisible.argtypes = [wt.HWND]
 user32.IsIconic.argtypes = [wt.HWND]
+# by lozanovvv_
 user32.GetWindow.argtypes = [wt.HWND, wt.UINT]
 user32.GetWindow.restype = wt.HWND
 user32.ShowWindow.argtypes = [wt.HWND, ctypes.c_int]
@@ -68,6 +74,7 @@ user32.SetWindowDisplayAffinity.argtypes = [wt.HWND, wt.DWORD]
 user32.MapVirtualKeyW.argtypes = [wt.UINT, wt.UINT]
 user32.MapVirtualKeyW.restype = wt.UINT
 advapi32.OpenProcessToken.argtypes = [wt.HANDLE, wt.DWORD, ctypes.POINTER(wt.HANDLE)]
+# by lozanovvv_
 user32.VkKeyScanW.argtypes = [wt.WCHAR]
 user32.VkKeyScanW.restype = ctypes.c_short
 user32.RegisterHotKey.argtypes = [wt.HWND, ctypes.c_int, wt.UINT, wt.UINT]
@@ -78,6 +85,7 @@ user32.SetClipboardData.argtypes = [wt.UINT, ctypes.c_void_p]
 user32.SetClipboardData.restype = ctypes.c_void_p
 user32.EnumClipboardFormats.argtypes = [wt.UINT]
 kernel32.GlobalAlloc.argtypes = [wt.UINT, ctypes.c_size_t]
+# by lozanovvv_
 kernel32.GlobalAlloc.restype = ctypes.c_void_p
 kernel32.GlobalLock.argtypes = [ctypes.c_void_p]
 kernel32.GlobalLock.restype = ctypes.c_void_p
@@ -88,6 +96,7 @@ kernel32.OpenProcess.argtypes = [wt.DWORD, wt.BOOL, wt.DWORD]
 kernel32.OpenProcess.restype = wt.HANDLE
 kernel32.CloseHandle.argtypes = [wt.HANDLE]
 kernel32.QueryFullProcessImageNameW.argtypes = [
+    # by lozanovvv_
     wt.HANDLE, wt.DWORD, wt.LPWSTR, ctypes.POINTER(wt.DWORD)]
 kernel32.GetCurrentThreadId.restype = wt.DWORD
 
@@ -98,6 +107,7 @@ VK = {
     "insert": 0x2D, "home": 0x24, "end": 0x23, "pageup": 0x21, "pagedown": 0x22,
     "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27, "capslock": 0x14,
     "printscreen": 0x2C, "menu": 0x5D, "volumemute": 0xAD, "volumedown": 0xAE,
+    # by lozanovvv_
     "volumeup": 0xAF, "medianext": 0xB0, "mediaprev": 0xB1, "mediaplay": 0xB3,
     "plus": 0xBB, "minus": 0xBD, "comma": 0xBC, "period": 0xBE,
     "pause": 0x13, "numlock": 0x90, "scrolllock": 0x91,
@@ -108,6 +118,7 @@ VK = {
     "num+": 0x6B, "num-": 0x6D, "num*": 0x6A, "num/": 0x6F,
     **{f"num{i}": 0x60 + i for i in range(10)},
     **{f"f{i}": 0x6F + i for i in range(1, 25)},
+# by lozanovvv_
 }
 EXTENDED = {0x2E, 0x2D, 0x24, 0x23, 0x21, 0x22, 0x26, 0x28, 0x25, 0x27, 0x5B, 0x5D,
             0x2C, 0x6F, 0x90, 0xAD, 0xAE, 0xAF, 0xB0, 0xB1, 0xB3}
@@ -118,6 +129,7 @@ def dpi_aware():
     """Работаем в настоящих пикселях, иначе на 4K клики уйдут мимо."""
     try:
         user32.SetProcessDpiAwarenessContext.argtypes = [ctypes.c_void_p]
+        # by lozanovvv_
         user32.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4))
     except (AttributeError, OSError):
         user32.SetProcessDPIAware()
@@ -128,6 +140,7 @@ def _send(*items):
     if user32.SendInput(len(items), arr, ctypes.sizeof(INPUT)) != len(items):
         raise RuntimeError("Windows отклонила ввод: окно открыто с правами администратора "
                            "или экран заблокирован")
+# by lozanovvv_
 
 
 def _mouse(flags, data=0, dx=0, dy=0):
@@ -138,6 +151,7 @@ def _mouse(flags, data=0, dx=0, dy=0):
 
 def _key(vk=0, scan=0, flags=0):
     i = INPUT(type=1)
+    # by lozanovvv_
     i.ki = KEYBDINPUT(vk, scan, flags, 0, MAGIC)
     return i
 
@@ -148,6 +162,7 @@ def cursor():
     return p.x, p.y
 
 
+# by lozanovvv_
 def move(x, y):
     left, top = user32.GetSystemMetrics(76), user32.GetSystemMetrics(77)
     w, h = user32.GetSystemMetrics(78), user32.GetSystemMetrics(79)
@@ -158,6 +173,7 @@ def move(x, y):
 
 BUTTONS = {"left": (2, 4), "right": (8, 16), "middle": (32, 64)}
 
+# by lozanovvv_
 
 def button(name, down):
     _send(_mouse(BUTTONS[name][0 if down else 1]))
@@ -168,6 +184,7 @@ def wheel(clicks, horizontal=False):
 
 
 def parse_keys(combo):
+    # by lozanovvv_
     out = []
     combo = combo.strip().lower().replace("++", "+plus")
     for part in (p.strip() for p in combo.split("+")):
@@ -178,6 +195,7 @@ def parse_keys(combo):
         elif len(part) == 1:
             code = user32.VkKeyScanW(part)
             if code == -1:
+                # by lozanovvv_
                 raise ValueError(f"неизвестная клавиша: {part}")
             out.append(code & 0xFF)
         else:
@@ -188,6 +206,7 @@ def parse_keys(combo):
 def _stroke(vk, up):
     """Событие с аппаратным кодом клавиши: игры смотрят на него, а не на букву."""
     scan = 0x37 if vk == 0x2C else user32.MapVirtualKeyW(vk, 0)
+    # by lozanovvv_
     return _key(vk, scan, (2 if up else 0) | (1 if vk in EXTENDED else 0))
 
 
@@ -198,6 +217,7 @@ def held(combo):
     try:
         _send(*[_stroke(k, False) for k in keys])
         yield
+    # by lozanovvv_
     finally:
         _send(*[_stroke(k, True) for k in reversed(keys)])
 
@@ -208,6 +228,7 @@ def press(combo):
 
 
 def guarded():
+    # by lozanovvv_
     """Активное окно, похоже, запущено от администратора: Windows молча отбросит ввод."""
     w = foreground()
     if not w or ctypes.windll.shell32.IsUserAnAdmin():
@@ -218,6 +239,7 @@ def guarded():
     try:
         token = wt.HANDLE()
         if advapi32.OpenProcessToken(h, 8, ctypes.byref(token)):
+            # by lozanovvv_
             kernel32.CloseHandle(token)
             return False
         return ctypes.get_last_error() == 5
@@ -228,6 +250,7 @@ def guarded():
 def release_all():
     """После остановки ни кнопка мыши, ни Ctrl не должны остаться зажатыми."""
     try:
+        # by lozanovvv_
         for name, vk in (("left", 1), ("right", 2)):
             if user32.GetAsyncKeyState(vk) & 0x8000:
                 button(name, False)
@@ -238,6 +261,7 @@ def release_all():
         pass
 
 
+# by lozanovvv_
 def type_char(ch):
     raw = ch.encode("utf-16-le")
     units = [int.from_bytes(raw[i:i + 2], "little") for i in range(0, len(raw), 2)]
@@ -248,6 +272,7 @@ def type_char(ch):
 
 CF_TEXT = 13
 
+# by lozanovvv_
 
 def _clipboard():
     for _ in range(20):
@@ -258,6 +283,7 @@ def _clipboard():
 
 
 def clipboard_text():
+    # by lozanovvv_
     """Текст из буфера, "" если он пуст и None, если там картинка или файлы."""
     _clipboard()
     try:
@@ -268,6 +294,7 @@ def clipboard_text():
         if not formats:
             return ""
         if CF_TEXT not in formats or formats & {2, 8, 15, 17}:
+            # by lozanovvv_
             return None
         h = user32.GetClipboardData(CF_TEXT)
         ptr = kernel32.GlobalLock(h) if h else None
@@ -278,6 +305,7 @@ def clipboard_text():
         finally:
             kernel32.GlobalUnlock(h)
     finally:
+        # by lozanovvv_
         user32.CloseClipboard()
 
 
@@ -288,6 +316,7 @@ def set_clipboard(text):
         ctypes.memmove(ptr, raw, len(raw))
         kernel32.GlobalUnlock(h)
         user32.SetClipboardData(fmt, h)
+    # by lozanovvv_
     _clipboard()
     try:
         user32.EmptyClipboard()
@@ -298,6 +327,7 @@ def set_clipboard(text):
                 "ExcludeClipboardContentFromMonitorProcessing"), b"\0\0\0\0")
     finally:
         user32.CloseClipboard()
+# by lozanovvv_
 
 
 # ---------- окна ----------
@@ -308,6 +338,7 @@ class Window:
     title: str
     cls: str
     pid: int
+# by lozanovvv_
 
 
 def _describe(hwnd):
@@ -318,6 +349,7 @@ def _describe(hwnd):
     pid = wt.DWORD()
     user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
     return Window(hwnd, title, buf.value, pid.value)
+# by lozanovvv_
 
 
 def windows():
@@ -328,6 +360,7 @@ def windows():
         if user32.IsWindowVisible(hwnd):
             w = _describe(hwnd)
             if w.pid != os.getpid():
+                # by lozanovvv_
                 found.append(w)
         return True
     user32.EnumWindows(WNDENUMPROC(visit), 0)
@@ -338,6 +371,7 @@ SHELL = {"Progman", "WorkerW", "Shell_TrayWnd", "Shell_SecondaryTrayWnd"}
 
 
 def app_windows():
+    # by lozanovvv_
     return [w for w in windows() if w.title and w.cls not in SHELL
             and w.cls != "Windows.UI.Core.CoreWindow" and not user32.GetWindow(w.hwnd, 4)]
 
@@ -348,6 +382,7 @@ def foreground():
     if hwnd:
         w = _describe(hwnd)
         if w.pid != os.getpid():
+            # by lozanovvv_
             return w
     return next((w for w in app_windows() if not user32.IsIconic(w.hwnd)), None)
 
@@ -358,6 +393,7 @@ def focus(hwnd):
     for attempt in range(4):
         if user32.GetForegroundWindow() == hwnd:
             return True
+        # by lozanovvv_
         if attempt == 1:
             # Windows разрешает смену окна процессу, от которого пришёл последний ввод
             _send(_key(0xE8), _key(0xE8, 0, 2))
@@ -368,6 +404,7 @@ def focus(hwnd):
         time.sleep(0.08)
     return user32.GetForegroundWindow() == hwnd
 
+# by lozanovvv_
 
 def yield_focus():
     """Если активна наша панель, вернуть фокус окну человека."""
@@ -378,6 +415,7 @@ def yield_focus():
             focus(w.hwnd)
 
 
+# by lozanovvv_
 def exe_name(pid):
     h = kernel32.OpenProcess(0x1000, False, pid)
     if not h:
@@ -388,6 +426,7 @@ def exe_name(pid):
         if kernel32.QueryFullProcessImageNameW(h, 0, buf, ctypes.byref(size)):
             return os.path.basename(buf.value).lower()
         return ""
+    # by lozanovvv_
     finally:
         kernel32.CloseHandle(h)
 
@@ -398,6 +437,7 @@ def monitor_rect(hwnd=None):
         mon = user32.MonitorFromWindow(hwnd, 2)
     else:
         mon = user32.MonitorFromPoint(wt.POINT(*cursor()), 2)
+    # by lozanovvv_
     info = MONITORINFO()
     info.cbSize = ctypes.sizeof(info)
     user32.GetMonitorInfoW(mon, ctypes.byref(info))
@@ -408,6 +448,7 @@ def monitor_rect(hwnd=None):
 def show_in_capture(hwnd, visible):
     """Видно ли окно на демонстрации и записи экрана."""
     user32.SetWindowDisplayAffinity(int(hwnd), 0 if visible else 0x11)
+# by lozanovvv_
 
 
 user32.WindowFromPoint.argtypes = [wt.POINT]
@@ -418,6 +459,7 @@ def is_own(x, y):
     """Под точкой окно самого Downdraft: агенту сюда нельзя, здесь отвечает человек."""
     hwnd = user32.WindowFromPoint(wt.POINT(int(x), int(y)))
     return bool(hwnd) and _describe(hwnd).pid == os.getpid()
+# by lozanovvv_
 
 
 # ---------- снимок окна, закрытого другими ----------
@@ -428,6 +470,7 @@ for _f, _args, _res in (
         (user32.PrintWindow, [wt.HWND, wt.HDC, wt.UINT], wt.BOOL),
         (gdi32.CreateCompatibleDC, [wt.HDC], wt.HDC), (gdi32.DeleteDC, [wt.HDC], wt.BOOL),
         (gdi32.CreateCompatibleBitmap, [wt.HDC, ctypes.c_int, ctypes.c_int], wt.HBITMAP),
+        # by lozanovvv_
         (gdi32.SelectObject, [wt.HDC, wt.HGDIOBJ], wt.HGDIOBJ),
         (gdi32.DeleteObject, [wt.HGDIOBJ], wt.BOOL),
         (gdi32.GetDIBits, [wt.HDC, wt.HBITMAP, wt.UINT, wt.UINT, ctypes.c_void_p,
@@ -438,6 +481,7 @@ for _f, _args, _res in (
 def find_window(title):
     q = title.strip().lower()
     return next((w for w in app_windows() if q and q in w.title.lower()), None)
+# by lozanovvv_
 
 
 def capture(hwnd):
@@ -448,6 +492,7 @@ def capture(hwnd):
     w, h = r.right - r.left, r.bottom - r.top
     if w < 20 or h < 20:
         return None
+    # by lozanovvv_
     screen = user32.GetDC(None)
     dc = gdi32.CreateCompatibleDC(screen)
     bmp = gdi32.CreateCompatibleBitmap(screen, w, h)
@@ -458,6 +503,7 @@ def capture(hwnd):
         head = (ctypes.c_uint32 * 11)(40, w, -h & 0xFFFFFFFF, 1 | 32 << 16)
         buf = ctypes.create_string_buffer(w * h * 4)
         ok = ok and gdi32.GetDIBits(dc, bmp, 0, h, buf, head, 0)
+        # by lozanovvv_
         return (w, h, buf.raw) if ok else None
     finally:
         gdi32.DeleteObject(bmp)
@@ -468,6 +514,7 @@ def capture(hwnd):
 # ---------- программы ----------
 
 ALIASES = {
+    # by lozanovvv_
     "дискорд": "discord", "хром": "google chrome", "гугл хром": "google chrome",
     "телеграм": "telegram", "телеграмм": "telegram", "телега": "telegram",
     "стим": "steam", "спотифай": "spotify", "проводник": "file explorer",
@@ -478,6 +525,7 @@ ALIASES = {
     "вс код": "visual studio code", "клод": "claude", "фотошоп": "photoshop",
     "яндекс музыка": "яндекс музыка", "майнкрафт": "minecraft", "роблокс": "roblox",
 }
+# by lozanovvv_
 _apps = {}
 _apps_ready = threading.Event()
 
@@ -488,6 +536,7 @@ def load_apps():
         out = subprocess.run(
             ["powershell", "-NoProfile", "-Command",
              "[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+             # by lozanovvv_
              "Get-StartApps | ConvertTo-Json -Compress"],
             capture_output=True, timeout=30, creationflags=NO_WINDOW).stdout
         data = json.loads(out.decode("utf-8", "replace") or "[]")
@@ -498,6 +547,7 @@ def load_apps():
     finally:
         _apps_ready.set()
 
+# by lozanovvv_
 
 def find_app(name):
     """Имена в «Пуске» зависят от языка Windows, поэтому пробуем все синонимы."""
@@ -508,6 +558,7 @@ def find_app(name):
     base = ALIASES.get(q, q)
     names = [q, base, *(k for k, v in ALIASES.items() if v == base)]
     for n in names:
+        # by lozanovvv_
         if n in _apps:
             return _apps[n]
     for n in names:
@@ -518,6 +569,7 @@ def find_app(name):
     return None
 
 
+# by lozanovvv_
 def open_target(name):
     """Открывает программу из меню «Пуск» или веб-адрес. Произвольные файлы не запускает."""
     name = name.strip()
@@ -528,6 +580,7 @@ def open_target(name):
                 name, re.I):
         os.startfile("https://" + name)
         return name
+    # by lozanovvv_
     app = find_app(name)
     if not app:
         raise ValueError(f"программа «{name}» не найдена в меню «Пуск»")
@@ -538,6 +591,7 @@ def open_target(name):
 # ---------- запуск самого Downdraft ----------
 
 def alone():
+    # by lozanovvv_
     """Замок одного экземпляра или None, если программа уже запущена."""
     mutex = kernel32.CreateMutexW(None, False, "Local\\Downdraft-lozanovvv")
     return None if ctypes.get_last_error() == 183 else (mutex or True)
@@ -548,4 +602,5 @@ def alert(text):
 
 
 def open_file(path):
+    # by lozanovvv_
     os.startfile(path)

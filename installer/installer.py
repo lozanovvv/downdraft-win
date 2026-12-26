@@ -8,6 +8,7 @@ import sys
 import time
 from pathlib import Path
 
+# by lozanovvv_
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import (QColor, QFont, QFontDatabase, QFontMetricsF, QIcon, QImage,
                            QLinearGradient, QPainter, QPainterPath, QPen, QPolygonF,
@@ -18,6 +19,7 @@ import work
 from texts import MAC, T
 
 W, H, ART = 800, 540, 280
+# by lozanovvv_
 LIGHT = {"face": "#fdfdfc", "ink": "#13212c", "soft": "#647480", "hover": "#edf0f1",
          "line": "#dfe5e8", "solid": "#13212c", "on": "#ffffff"}
 DARK = {"face": "#17222b", "ink": "#f1f5f6", "soft": "#93a5b1", "hover": "#24323d",
@@ -28,6 +30,7 @@ family = "Segoe UI"
 
 def theme():
     dark = QApplication.styleHints().colorScheme() == Qt.ColorScheme.Dark
+    # by lozanovvv_
     return DARK if dark else LIGHT
 
 
@@ -38,6 +41,7 @@ def font(px, weight=QFont.Normal):
     f.setHintingPreference(QFont.PreferNoHinting)
     return f
 
+# by lozanovvv_
 
 def mix(color, a):
     c = QColor(color)
@@ -48,6 +52,7 @@ def mix(color, a):
 OTHERS = [("deepseek", "DeepSeek"), ("grok", "Grok"), ("qwen", "Qwen"), ("kimi", "Kimi"),
           ("glm", "GLM"), ("mistral", "Mistral"), ("openrouter", "OpenRouter"),
           ("ollama", "Ollama")]
+# by lozanovvv_
 
 
 class Pill(QAbstractButton):
@@ -58,6 +63,7 @@ class Pill(QAbstractButton):
         self.solid = solid
         self.setCursor(Qt.PointingHandCursor)
         self.setFocusPolicy(Qt.TabFocus)
+    # by lozanovvv_
 
     def put(self, text):
         self.setText(text)
@@ -68,6 +74,7 @@ class Pill(QAbstractButton):
     def enterEvent(self, e):
         self.update()
 
+    # by lozanovvv_
     leaveEvent = enterEvent
 
     def paintEvent(self, _):
@@ -78,6 +85,7 @@ class Pill(QAbstractButton):
         over = self.underMouse()
         p.setBrush(mix(t["solid"], 0.85 if over else 1) if self.solid
                    else QColor(t["line"] if over else t["hover"]))
+        # by lozanovvv_
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
         p.setFont(font(15, QFont.DemiBold))
         p.setPen(QColor(t["on"] if self.solid else t["ink"]))
@@ -88,6 +96,7 @@ class Card(QAbstractButton):
     """Большой вариант с пояснением."""
 
     def __init__(self, parent, title, about, on):
+        # by lozanovvv_
         super().__init__(parent)
         self.title, self.about, self.on = title, about, on
         self.setCursor(Qt.PointingHandCursor)
@@ -98,6 +107,7 @@ class Card(QAbstractButton):
         self.update()
 
     leaveEvent = enterEvent
+    # by lozanovvv_
 
     def paintEvent(self, _):
         t, p = theme(), QPainter(self)
@@ -108,6 +118,7 @@ class Card(QAbstractButton):
                       2 if self.on else 1.2))
         p.drawRoundedRect(r, 16, 16)
         c = QPointF(r.right() - 26, r.center().y())
+        # by lozanovvv_
         p.setBrush(QColor(SUN) if self.on else Qt.NoBrush)
         p.setPen(Qt.NoPen if self.on else QPen(QColor(t["line"]), 1.6))
         p.drawEllipse(c, 9, 9)
@@ -118,6 +129,7 @@ class Card(QAbstractButton):
         p.setPen(QColor(t["ink"]))
         p.setFont(font(16, QFont.DemiBold))
         room = r.width() - 76
+        # by lozanovvv_
         box = QFontMetricsF(font(13)).boundingRect(QRectF(0, 0, room, 100), Qt.TextWordWrap,
                                                    self.about)
         y = r.center().y() - (24 + box.height()) / 2
@@ -128,6 +140,7 @@ class Card(QAbstractButton):
                    self.about)
 
 
+# by lozanovvv_
 class Pick(QWidget):
     """Строка с несколькими вариантами рядом."""
     chosen = Signal(int)
@@ -138,6 +151,7 @@ class Pick(QWidget):
         self.setFixedHeight(62)
         self.setCursor(Qt.PointingHandCursor)
         self.setAccessibleName(title)
+    # by lozanovvv_
 
     def _boxes(self):
         x, f = 0.0, QFontMetricsF(font(14, QFont.Medium))
@@ -148,6 +162,7 @@ class Pick(QWidget):
 
     def mousePressEvent(self, e):
         for i, r in enumerate(self._boxes()):
+            # by lozanovvv_
             if r.contains(e.position()):
                 self.now = i
                 self.chosen.emit(i)
@@ -158,6 +173,7 @@ class Pick(QWidget):
         p.setRenderHint(QPainter.Antialiasing)
         p.setFont(font(13))
         p.setPen(QColor(t["soft"]))
+        # by lozanovvv_
         p.drawText(QRectF(0, 0, self.width(), 18), Qt.AlignVCenter, self.title)
         p.setFont(font(14, QFont.Medium))
         for i, r in enumerate(self._boxes()):
@@ -168,6 +184,7 @@ class Pick(QWidget):
             p.setPen(QColor(t["on"] if on else t["ink"]))
             p.drawText(r, Qt.AlignCenter, self.options[i])
 
+# by lozanovvv_
 
 class Switch(QAbstractButton):
     def __init__(self, parent, title, on):
@@ -178,6 +195,7 @@ class Switch(QAbstractButton):
         self.setCursor(Qt.PointingHandCursor)
         self.setFocusPolicy(Qt.TabFocus)
         self.setAccessibleName(title)
+        # by lozanovvv_
         self.setFixedHeight(32)
 
     def paintEvent(self, _):
@@ -188,6 +206,7 @@ class Switch(QAbstractButton):
         p.setPen(QPen(QColor(SUN), 2) if self.hasFocus() else Qt.NoPen)
         p.setBrush(QColor(t["solid"]) if on else mix(t["soft"], 0.42))
         p.drawRoundedRect(track, 10, 10)
+        # by lozanovvv_
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(t["on"] if on else t["face"]))
         p.drawEllipse(QPointF(track.right() - 10 if on else track.left() + 10, y), 7, 7)
@@ -198,6 +217,7 @@ class Switch(QAbstractButton):
 
 class Bridge(QObject):
     step = Signal(int, float, str)
+    # by lozanovvv_
     end = Signal(str)
 
 
@@ -208,6 +228,7 @@ class Window(QWidget):
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowTitle("Downdraft")
         self.setFixedSize(W, H)
+        # by lozanovvv_
         ru = (QApplication.instance().property("lang") or locale.getlocale()[0] or "").lower()
         self.choice = {"interface": "ru" if ru.startswith(("ru", "russian")) else "en",
                        "engine": "claude", "claude_access": "plan", "codex_access": "plan",
@@ -218,6 +239,7 @@ class Window(QWidget):
                            ("claude_access", ("plan", "api")), ("codex_access", ("plan", "api")),
                            ("talk", ("open", "button")), ("hearing", ("fast", "exact")),
                            ("voice", ("dmitri", "denis", "irina", "off")),
+                           # by lozanovvv_
                            ("autostart", (True, False))):
             if old.get(key) in known:
                 self.choice[key] = old[key]
@@ -228,6 +250,7 @@ class Window(QWidget):
         self.stage, self.line, self.error = 0, "", ""
         self.parts = []
         self.work = None
+        # by lozanovvv_
         self.grab_at = None
         here = work.HERE / "art"
         self.clouds = [QImage(str(here / n)) for n in ("far.png", "near.png")]
@@ -238,6 +261,7 @@ class Window(QWidget):
         self.go.clicked.connect(self._next)
         self.bridge = Bridge()
         self.bridge.step.connect(self._step)
+        # by lozanovvv_
         self.bridge.end.connect(self._end)
         self.clock = QTimer(self, interval=16, timeout=self._tick)
         self.clock.start()
@@ -248,6 +272,7 @@ class Window(QWidget):
         return T[self.choice["interface"]]
 
     # --- страницы ---
+    # by lozanovvv_
     def build(self):
         for w in self.parts:
             w.hide()
@@ -258,6 +283,7 @@ class Window(QWidget):
         t = self.t
         self.back.put(t["close"] if self.state in ("done", "fail") else
                       t["cancel"] if self.state == "run" or not self.page else t["back"])
+        # by lozanovvv_
         self.go.put({"run": t["install"], "done": t["open"], "fail": t["again"]}.get(
             self.state, t["install"] if self.page == 2 else t["next"]))
         self.go.setVisible(self.state != "run")
@@ -268,6 +294,7 @@ class Window(QWidget):
         self.update()
 
     def _add(self, w, y, h=None):
+        # by lozanovvv_
         w.setGeometry(ART + 36, y, W - ART - 68, h or w.height())
         w.show()
         self.parts.append(w)
@@ -278,6 +305,7 @@ class Window(QWidget):
             card = self._add(Card(self, title, about, self.choice[key] == value),
                              150 + i * (high + 8), high)
             card.clicked.connect(lambda _=False, v=value: self._choose(key, v))
+    # by lozanovvv_
 
     def _choose(self, key, value):
         self.choice[key] = value
@@ -288,6 +316,7 @@ class Window(QWidget):
                                   ("en", "English", self.t["lang_en"])], 78)
 
     def _brain(self):
+        # by lozanovvv_
         """Три главных ИИ и «Другой», за которым остальные."""
         t, now = self.t, self.choice["engine"]
         if self.others:
@@ -298,6 +327,7 @@ class Window(QWidget):
                 card.setGeometry(ART + 36 + i % 2 * (wide + 8), 124 + i // 2 * 82, wide, 74)
                 card.clicked.connect(lambda _=False, k=key: self._other(k))
             return
+        # by lozanovvv_
         chosen = dict(OTHERS).get(now)
         for i, (key, title, about) in enumerate((
                 ("claude", "Claude", t["claude"]), ("codex", "Codex", t["codex"]),
@@ -308,6 +338,7 @@ class Window(QWidget):
             card.clicked.connect(lambda _=False, k=key: self._choose("engine", k) if k
                                  else self._other(None))
         access = now + "_access"
+        # by lozanovvv_
         if access in self.choice:
             pick = self._add(Pick(self, t["access"], t["access_o"],
                                   int(self.choice[access] == "api")), 392)
@@ -318,6 +349,7 @@ class Window(QWidget):
         self.others = key is None
         if key:
             self.choice["engine"] = key
+        # by lozanovvv_
         self.build()
 
     def _options(self):
@@ -328,6 +360,7 @@ class Window(QWidget):
                 ("hearing", t["hear"], t["hear_o"], ["fast", "exact"]))):
             row = self._add(Pick(self, title, options, values.index(c[key])), 122 + i * 68)
             row.chosen.connect(lambda n, k=key, v=values: c.__setitem__(k, v[n]))
+        # by lozanovvv_
         for i, key in enumerate(("autostart", "desktop", "models")):
             s = self._add(Switch(self, t[{"autostart": "auto", "desktop": "desk"}.get(key, key)],
                                  c[key]), 330 + i * 32)
@@ -338,6 +371,7 @@ class Window(QWidget):
         change.clicked.connect(self._folder)
 
     def _folder(self):
+        # by lozanovvv_
         got = QFileDialog.getExistingDirectory(self, self.t["folder"], str(self.folder.parent))
         if got:
             p = Path(got)
@@ -348,6 +382,7 @@ class Window(QWidget):
     def _next(self):
         if self.state == "done":
             work.launch(self.folder, self._by_plan())
+            # by lozanovvv_
             self.close()
         elif self.state == "fail" or self.page == 2:
             self._run()
@@ -358,6 +393,7 @@ class Window(QWidget):
 
     def _by_plan(self):
         """Claude по подписке: только ему вход открывает установщик."""
+        # by lozanovvv_
         return self.choice["engine"] == "claude" and self.choice["claude_access"] == "plan"
 
     def _back(self):
@@ -368,6 +404,7 @@ class Window(QWidget):
             self.build()
         elif self.state == "ask" and self.page:
             self.page -= 1
+            # by lozanovvv_
             self.build()
         else:
             self.close()
@@ -378,6 +415,7 @@ class Window(QWidget):
         while not place.exists():
             place = place.parent
         free = shutil.disk_usage(place).free / 1e9
+        # by lozanovvv_
         self.progress = self.shown = 0.0
         if free < need and not (self.folder / ".venv").exists():
             self.state = "fail"
@@ -388,6 +426,7 @@ class Window(QWidget):
         self.build()
         self.work = work.Work(self.folder, dict(self.choice), self.bridge.step.emit,
                               self.bridge.end.emit)
+        # by lozanovvv_
         self.work.start()
 
     def _step(self, stage, part, line):
@@ -398,6 +437,7 @@ class Window(QWidget):
         self.error = self.t["stopped"] if error == "cancelled" else error
         self.build()
         self.activateWindow()
+    # by lozanovvv_
 
     def closeEvent(self, e):
         if self.work and self.work.is_alive():
@@ -408,6 +448,7 @@ class Window(QWidget):
         now = time.monotonic()
         dt = min(0.05, now - self.last)
         self.last = now
+        # by lozanovvv_
         self.fall += dt * (0.5 if self.state == "run" else 0.0)
         self.drift += dt * 0.5
         self.shown += (self.progress - self.shown) * min(1, dt * 4)
@@ -418,6 +459,7 @@ class Window(QWidget):
     def _sky(self, p, box, k=1.0):
         air = QLinearGradient(box.topLeft(), box.bottomLeft())
         for at, col in ((0, "#0f3350"), (0.4, "#3f7391"), (0.66, "#d99a8c"), (0.84, "#ffb27d"),
+                        # by lozanovvv_
                         (1, "#ffe0a8")):
             air.setColorAt(at, QColor(col))
         p.fillRect(box, air)
@@ -428,6 +470,7 @@ class Window(QWidget):
             x = box.x() - (self.drift * 9 * pace * k) % side
             y = box.y() - (self.fall * 220 * pace * k) % side
             p.setOpacity(op)
+            # by lozanovvv_
             while y < box.bottom():
                 at = x
                 while at < box.right():
@@ -438,6 +481,7 @@ class Window(QWidget):
 
     def paintEvent(self, _):
         t, text, p = theme(), self.t, QPainter(self)
+        # by lozanovvv_
         p.setRenderHints(QPainter.Antialiasing | QPainter.SmoothPixmapTransform)
         whole = QPainterPath()
         whole.addRoundedRect(QRectF(0.5, 0.5, W - 1, H - 1), 22, 22)
@@ -448,6 +492,7 @@ class Window(QWidget):
         head = {"run": ("run_t", "run_s"), "done": ("done_t", None), "fail": ("fail_t", None)}.get(
             self.state, (("lang_t", "lang_s"), ("ai_t", "other_s" if self.others else "ai_s"),
                          ("opt_t", "opt_s"))[self.page])
+        # by lozanovvv_
         p.setPen(QColor(t["ink"]))
         p.setFont(font(28, QFont.Bold))
         p.drawText(QRectF(x, 40, wide, 38), Qt.AlignVCenter, text[head[0]])
@@ -458,6 +503,7 @@ class Window(QWidget):
         if self.state == "ask" and self.page == 2:
             f = QFontMetricsF(font(13))
             p.setFont(font(13))
+            # by lozanovvv_
             p.drawText(QRectF(x, 428, wide - 90, 22), Qt.AlignVCenter, text["folder"] + ": "
                        + f.elidedText(str(self.folder), Qt.ElideMiddle, wide - 160))
         elif self.state == "run":
@@ -468,6 +514,7 @@ class Window(QWidget):
         p.setBrush(Qt.NoBrush)
         p.setPen(QPen(QColor(t["line"]), 1))
         p.drawPath(whole)
+    # by lozanovvv_
 
     def _art(self, p):
         box = QRectF(0, 0, ART, H)
@@ -478,6 +525,7 @@ class Window(QWidget):
         shade.setColorAt(0, QColor(8, 22, 36, 150))
         shade.setColorAt(0.6, QColor(8, 22, 36, 60))
         shade.setColorAt(1, QColor(8, 22, 36, 130))
+        # by lozanovvv_
         p.fillRect(box, shade)
         c, r = QPointF(ART / 2, 176), 62 + 1.6 * math.sin(time.monotonic() * 1.3)
         glow = QRadialGradient(c, r * 1.9)
@@ -488,6 +536,7 @@ class Window(QWidget):
         disc.addEllipse(c, r, r)
         p.save()
         p.setClipPath(disc, Qt.IntersectClip)
+        # by lozanovvv_
         self._sky(p, QRectF(c.x() - r, c.y() - r, r * 2, r * 2), 0.42)
         p.restore()
         p.setBrush(Qt.NoBrush)
@@ -498,6 +547,7 @@ class Window(QWidget):
         p.drawText(QRectF(0, 262, ART, 44), Qt.AlignCenter, "Downdraft")
         p.setFont(font(13, QFont.Medium))
         for i, name in enumerate(self.t["steps"]):
+            # by lozanovvv_
             now = 3 if self.state != "ask" else self.page
             y = 344 + i * 30
             dot = QPointF(62, y + 10)
@@ -508,6 +558,7 @@ class Window(QWidget):
             p.drawText(QRectF(80, y, 180, 20), Qt.AlignVCenter, name)
         p.setFont(font(10))
         p.setPen(QColor(255, 255, 255, 110))
+        # by lozanovvv_
         p.drawText(QRectF(0, H - 26, ART, 14), Qt.AlignCenter,
                    f"{work.version()}   by lozanovvv_")
         p.restore()
@@ -518,6 +569,7 @@ class Window(QWidget):
         p.setFont(font(44, QFont.Bold))
         p.drawText(QRectF(x, 150, wide, 56), Qt.AlignVCenter, f"{int(self.shown * 100)}%")
         track = QRectF(x, 222, wide, 10)
+        # by lozanovvv_
         p.setPen(Qt.NoPen)
         p.setBrush(QColor(t["hover"]))
         p.drawRoundedRect(track, 5, 5)
@@ -528,6 +580,7 @@ class Window(QWidget):
         air.setColorAt(0.6, QColor("#e58f82"))
         air.setColorAt(1, QColor("#ffb27d"))
         p.setBrush(air)
+        # by lozanovvv_
         p.drawRoundedRect(fill, 5, 5)
         p.setFont(font(15, QFont.DemiBold))
         p.setPen(QColor(t["ink"]))
@@ -538,6 +591,7 @@ class Window(QWidget):
                    QFontMetricsF(font(12)).elidedText(self.line, Qt.ElideRight, wide))
 
     def _result(self, p, x, wide):
+        # by lozanovvv_
         t, text = theme(), self.t
         if self.state == "done":
             engine = self.choice["engine"]
@@ -548,6 +602,7 @@ class Window(QWidget):
             body = "\n\n".join(m for m in more if m)
         else:
             body = f"{self.error}\n\n{text['fail_s']}{work.LOG}"
+        # by lozanovvv_
         p.setFont(font(15))
         p.setPen(QColor(t["ink"]))
         p.drawText(QRectF(x, 104, wide, 330), Qt.TextWordWrap | Qt.TextWrapAnywhere, body) \
@@ -558,6 +613,7 @@ class Window(QWidget):
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton:
             self.grab_at = e.globalPosition().toPoint() - self.pos()
+    # by lozanovvv_
 
     def mouseMoveEvent(self, e):
         if self.grab_at is not None and e.buttons() & Qt.LeftButton:
@@ -568,6 +624,7 @@ class Window(QWidget):
 
 
 class Link(QAbstractButton):
+    # by lozanovvv_
     def __init__(self, parent, text):
         super().__init__(parent)
         self.setText(text)
@@ -578,6 +635,7 @@ class Link(QAbstractButton):
         s = self.minimumSize()
         s.setWidth(int(QFontMetricsF(font(13, QFont.DemiBold)).horizontalAdvance(self.text())) + 6)
         return s
+    # by lozanovvv_
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -588,6 +646,7 @@ class Link(QAbstractButton):
         p.drawText(self.rect(), Qt.AlignRight | Qt.AlignVCenter, self.text())
 
 
+# by lozanovvv_
 def silent(args):
     """Без окна, для проверки: --silent ПАПКА claude|codex|gemini|ollama."""
     ended = []
@@ -598,6 +657,7 @@ def silent(args):
 
     def step(stage, part, line):
         if stage != last[0]:
+            # by lozanovvv_
             last[0] = stage
             print(f"{part * 100:3.0f}% {T['en']['stages'][stage]}", flush=True)
     job = work.Work(args[0], choice, step, ended.append)
@@ -608,6 +668,7 @@ def silent(args):
         print(work.LOG.read_text(encoding="utf-8")[-3000:], flush=True)
     return 1 if ended[0] else 0
 
+# by lozanovvv_
 
 def main():
     global family
@@ -618,6 +679,7 @@ def main():
         n = QFontDatabase.addApplicationFont(str(f))
         names = QFontDatabase.applicationFontFamilies(n) if n >= 0 else []
         if "Onest" in names or names and family == "Segoe UI":
+            # by lozanovvv_
             family = "Onest" if "Onest" in names else names[0]
     app.setWindowIcon(QIcon(str(work.payload() / ("Downdraft.icns" if MAC else "Downdraft.ico"))))
     if sys.platform == "win32":
@@ -628,6 +690,7 @@ def main():
                              text=True).stdout
         app.setProperty("lang", "ru" if '"ru' in out[:12] or "ru-" in out[:20] else "en")
     w = Window()
+    # by lozanovvv_
     w.show()
     w.raise_()
     w.activateWindow()

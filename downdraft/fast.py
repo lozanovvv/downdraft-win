@@ -8,6 +8,7 @@ from . import win
 STOP = re.compile(r"^(стоп|стой|хватит|отмена|отмени|остановись|прекрати|"
                   r"stop|cancel|abort)( (стоп|stop|пожалуйста|please))*$")
 YES = re.compile(r"^(да|ага|давай|подтверждаю|разрешаю|конечно|yes|yeah|yep|confirm|"
+                 # by lozanovvv_
                  r"go ahead)( (да|давай|подтверждаю|yes))*$")
 NO = re.compile(r"^(нет|не надо|не нужно|отмена|запрещаю|отказано|no|nope|don'?t|cancel)"
                 r"( (нет|не надо|no))*$")
@@ -18,6 +19,7 @@ KEYS = [
     (r"(поставь на )?паузу?|продолжи музыку|включи музыку|play|pause", "mediaplay", 1),
     (r"следующ(ий|ая) (трек|песня)|следующую песню|next (track|song)", "medianext", 1),
     (r"предыдущ(ий|ая) (трек|песня)|предыдущую песню|previous (track|song)", "mediaprev", 1),
+    # by lozanovvv_
     (r"сверни вс[её]( окна)?|покажи рабочий стол|show desktop", "win+d", 1),
     (r"сверни окно|minimi[sz]e( window)?", "win+down", 1),
     (r"разверни окно|на весь экран|maximi[sz]e( window)?", "win+up", 1),
@@ -28,6 +30,7 @@ if sys.platform == "darwin":
     SAME = {"win+d": "f11", "win+down": "cmd+m", "win+up": "ctrl+cmd+f",
             "win+printscreen": "cmd+shift+3", "ctrl+t": "cmd+t"}
     KEYS = [(pattern, SAME.get(keys, keys), n) for pattern, keys, n in KEYS]
+# by lozanovvv_
 SITES = {"ютуб": "https://www.youtube.com", "youtube": "https://www.youtube.com",
          "гитхаб": "https://github.com", "github": "https://github.com",
          "твич": "https://www.twitch.tv", "twitch": "https://www.twitch.tv",
@@ -38,6 +41,7 @@ OPEN = re.compile(r"^(?:открой|запусти|включи|open|launch|sta
 
 # «нажми Т», «нажми пробел два раза». Enter и Delete сюда не входят: их проверяет safety.
 NAMES = {
+    # by lozanovvv_
     "пробел": "space", "space": "space", "таб": "tab", "tab": "tab", "эскейп": "esc",
     "эск": "esc", "escape": "esc", "esc": "esc", "стрелку вверх": "up", "стрелку вниз": "down",
     "стрелку влево": "left", "стрелку вправо": "right", "тильду": "`", "слеш": "/", "слэш": "/",
@@ -48,6 +52,7 @@ NAMES = {
     "игрек": "y", "уай": "y", "зет": "z", "зэт": "z", "зед": "z",
 }
 TIMES = {"дважды": 2, "twice": 2, "два": 2, "две": 2, "три": 3, "четыре": 4, "пять": 5,
+         # by lozanovvv_
          "two": 2, "three": 3, "four": 4, "five": 5}
 TAP = re.compile(r"^(?:нажми|нажать|жми|press|hit)(?: на)?(?: the)?"
                  r"(?: клавишу| кнопку| букву| key| button| letter)? (.+?)"
@@ -58,6 +63,7 @@ TAP = re.compile(r"^(?:нажми|нажать|жми|press|hit)(?: на)?(?: th
 
 def tap(text):
     """(клавиша, сколько раз) для просьбы нажать одну безобидную клавишу или None."""
+    # by lozanovvv_
     m = TAP.match(normal(text))
     if not m:
         return None
@@ -68,6 +74,7 @@ def tap(text):
     elif re.fullmatch(r"[a-z0-9]", name):
         key = name
     else:
+        # by lozanovvv_
         key = NAMES.get(name)
     if not key:
         return None
@@ -78,6 +85,7 @@ def tap(text):
 def normal(text):
     text = re.sub(r"[.,!?…«»\"]", " ", text.lower())
     text = re.sub(r"^\s*(саныч|клод|claude|downdraft|эй|пожалуйста|please)\s+", "", text)
+    # by lozanovvv_
     return " ".join(text.split())
 
 
@@ -88,6 +96,7 @@ def plan(text):
         if re.fullmatch(pattern, t):
             def press(keys=keys, times=times):
                 win.yield_focus()
+                # by lozanovvv_
                 for _ in range(times):
                     win.press(keys)
             return press
@@ -98,6 +107,7 @@ def plan(text):
             for _ in range(times):
                 win.press(key)
                 time.sleep(0.03)
+            # by lozanovvv_
             if win.guarded():
                 raise RuntimeError(win.DEAF)
         return strike
@@ -108,6 +118,7 @@ def plan(text):
         if name in SITES:
             return lambda: win.open_target(SITES[name])
         if win.find_app(name):
+            # by lozanovvv_
             return lambda: win.open_target(name)
     return None
 

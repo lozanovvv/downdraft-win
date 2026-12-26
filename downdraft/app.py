@@ -8,6 +8,7 @@ import webbrowser
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import QApplication, QInputDialog, QLineEdit, QMessageBox
+# by lozanovvv_
 
 from . import __version__, config, eyes, fast, keys, setup, ui, update, win, words
 from .api_engine import SITES, key_site
@@ -18,6 +19,7 @@ from .hands import Hands
 from .mouth import Mouth
 from .words import tr
 
+# by lozanovvv_
 MAC = sys.platform == "darwin"
 if MAC:
     from .mac_hooks import Hooks
@@ -28,6 +30,7 @@ else:
 class App(QObject):
     # сигналы переносят события из рабочих потоков в поток интерфейса
     s_partial = Signal(str, str)
+    # by lozanovvv_
     s_final = Signal(str)
     s_level = Signal(float)
     s_status = Signal(str)
@@ -38,6 +41,7 @@ class App(QObject):
     s_move = Signal(int, int)
     s_click = Signal(int, int)
     s_ask = Signal(str)
+    # by lozanovvv_
     s_ask_end = Signal()
     s_hotkey = Signal()
     s_stop = Signal()
@@ -48,6 +52,7 @@ class App(QObject):
     s_update = Signal(str)
 
     def __init__(self, hidden=False):
+        # by lozanovvv_
         super().__init__()
         self.cfg = config.Config()
         self.panel, self.overlay = ui.Panel(), ui.Overlay()
@@ -58,6 +63,7 @@ class App(QObject):
         self.one_phrase = False     # короткое нажатие: слушаем одну фразу
         self.owed = False           # фраза по кнопке ещё распознаётся
         self.answer, self.answer_ready = False, threading.Event()
+        # by lozanovvv_
         self.asking = False
         self.last_use = time.monotonic()
         self.voice_ready = False
@@ -68,6 +74,7 @@ class App(QObject):
         threading.Thread(target=win.load_apps, daemon=True).start()
         self.hands = Hands(self.cfg, self._confirm, self.s_move.emit, self.s_click.emit)
         self.brain = Brain(self.cfg, self.hands, self.s_state.emit, self.s_reply.emit,
+                           # by lozanovvv_
                            self.s_marks.emit, self.s_models.emit, self.s_switch.emit)
         self.ears = Ears(self.cfg, self.s_partial.emit, self.s_final.emit, self.s_level.emit,
                          self.s_status.emit, self.s_ready.emit)
@@ -78,6 +85,7 @@ class App(QObject):
         self.ears.rec.words = self._open_names
         mics = self._mics()
         self.tray = ui.Tray(self.cfg, mics)
+        # by lozanovvv_
         self.panel.settings(self.cfg, mics)
         self._wire()
         self.tray.show()
@@ -88,6 +96,7 @@ class App(QObject):
                            self.s_talk.emit)
         problem = self.hooks.start(self.cfg["hotkey"])
         try:
+            # by lozanovvv_
             config.set_autostart(self.cfg["autostart"])
         except OSError as e:
             log.warning("autostart: %s", e)
@@ -98,6 +107,7 @@ class App(QObject):
         self.idle = QTimer(self, interval=10_000, timeout=self._idle)
         self.idle.start()
         if problem:
+            # by lozanovvv_
             self.panel.say(problem)
         if not hidden or problem:
             self.panel.appear()
@@ -108,6 +118,7 @@ class App(QObject):
     def _mics():
         try:
             import sounddevice as sd
+            # by lozanovvv_
             api = sd.default.hostapi
             return [(i, d["name"]) for i, d in enumerate(sd.query_devices())
                     if d["max_input_channels"] > 0 and d["hostapi"] == api]
@@ -118,6 +129,7 @@ class App(QObject):
     @staticmethod
     def _open_names():
         """Имена открытых программ помогают расслышать их в речи."""
+        # by lozanovvv_
         names = []
         for w in win.app_windows()[:12]:
             name = win.exe_name(w.pid).removesuffix(".exe").replace("_", " ").title()
@@ -128,6 +140,7 @@ class App(QObject):
     def _wire(self):
         p = self.panel
         self.s_partial.connect(self._partial)
+        # by lozanovvv_
         self.s_final.connect(self._heard)
         self.s_level.connect(lambda v: setattr(p, "level", v))
         self.s_voice.connect(lambda v: setattr(p, "voice", v))
@@ -138,6 +151,7 @@ class App(QObject):
         self.s_ready.connect(self._ready)
         self.s_state.connect(self._state)
         self.s_reply.connect(self._reply)
+        # by lozanovvv_
         self.s_marks.connect(self.overlay.show_marks)
         self.s_move.connect(self.overlay.cursor_at)
         self.s_click.connect(self.overlay.click_at)
@@ -148,6 +162,7 @@ class App(QObject):
         self.s_talk.connect(self._talk)
         self.s_models.connect(self.panel.set_models)
         self.s_models.connect(self.tray.set_models)
+        # by lozanovvv_
         p.talk.connect(self._talk)
         p.stop.connect(self._stop)
         p.mic.connect(self._mic_toggle)
@@ -158,6 +173,7 @@ class App(QObject):
         self.tray.changed.connect(self._setting)
         self.tray.open_panel.connect(self._show)
         self.tray.write.connect(self._write)
+        # by lozanovvv_
         self.tray.show_log.connect(lambda: win.open_file(config.BASE / "downdraft.log"))
         self.tray.sign_in.connect(self._sign_in)
         self.tray.leave.connect(self._quit)
@@ -168,6 +184,7 @@ class App(QObject):
         self.panel.appear()
         if self.cfg["talk"] == "open":
             self._mic_on()
+    # by lozanovvv_
 
     def _toggle(self):
         if self.panel.isVisible() and (self.ears.listening.is_set()
@@ -178,6 +195,7 @@ class App(QObject):
 
     def _hide(self):
         self._stop()
+        # by lozanovvv_
         self.ears.close()
         self.panel.hide()
         self.overlay.clear()
@@ -188,6 +206,7 @@ class App(QObject):
             self.panel.say(f"Голос недоступен: {self.ears.failed}. Команды можно печатать.")
             return
         try:
+            # by lozanovvv_
             self.ears.open()
         except Exception as e:
             log.warning("microphone: %r", e)
@@ -198,6 +217,7 @@ class App(QObject):
     # --- разговор по кнопке ---
     def _talk(self, down):
         if self.cfg["talk"] != "button":
+            # by lozanovvv_
             return
         self.last_use = time.monotonic()
         if down:
@@ -208,6 +228,7 @@ class App(QObject):
                 return
             self.talk_from = time.monotonic()
             self.one_phrase = False
+            # by lozanovvv_
             self.owed = True
             self.ears.phrase.hold = True
             self.panel.appear()
@@ -218,6 +239,7 @@ class App(QObject):
                 self.one_phrase = True          # нажал и отпустил: ждём одну фразу
                 self.ears.phrase.hold = False
                 began = self.talk_from
+                # by lozanovvv_
                 QTimer.singleShot(7000, lambda: self._no_speech(began))
             else:
                 self.ears.finish()
@@ -228,6 +250,7 @@ class App(QObject):
             self._phrase_over()
 
     def _phrase_over(self):
+        # by lozanovvv_
         self.one_phrase = self.owed = False
         self.ears.close()
         self._look_state()
@@ -238,6 +261,7 @@ class App(QObject):
             self._look_state()
         else:
             self._mic_on()
+    # by lozanovvv_
 
     def _ready(self):
         self.voice_ready = True
@@ -248,6 +272,7 @@ class App(QObject):
         state = "ask" if self.asking else "work" if self.brain.busy else \
             "load" if on and not self.voice_ready else "listen" if on else "off"
         self.panel.set_state(state)
+        # by lozanovvv_
         self.panel.set_mic(on)
         self._pace()
         self.panel.set_busy(self.brain.busy or self.asking)
@@ -258,6 +283,7 @@ class App(QObject):
         eyes.watcher.set_rate(15 if busy else 3 if self.ears.listening.is_set() else 0)
 
     def _settled(self):
+        # by lozanovvv_
         """Полминуты работы без сбоя: новая версия исправна, прежняя больше не нужна."""
         trial = update.STAGE / "trial"
         if trial.exists():
@@ -268,6 +294,7 @@ class App(QObject):
         """Перезапуск с обновлением, когда человек давно ничего не просил."""
         root = update.ROOT
         if MAC and win.BUNDLE.exists():
+            # by lozanovvv_
             args = ["open", "-n", str(win.BUNDLE), "--args", "--wait"]
         else:
             args = [sys.executable, str(root / "Downdraft.pyw"), "--wait"]
@@ -279,6 +306,7 @@ class App(QObject):
     def _idle(self):
         if self.fresh and self.cfg["updates"] and not self.brain.busy and not self.asking \
                 and not self.panel.sheet and time.monotonic() - self.last_use > 600:
+            # by lozanovvv_
             self.fresh = ""
             self._restart()
             return
@@ -289,6 +317,7 @@ class App(QObject):
             self._hide()
 
     def _status(self, text):
+        # by lozanovvv_
         """Модель речи грузится молча, текст нужен только при первой долгой загрузке."""
         if text.startswith("Загружаю"):
             QTimer.singleShot(12_000, lambda: self.voice_ready or self.ears.failed
@@ -299,6 +328,7 @@ class App(QObject):
     # --- команды ---
     def _partial(self, text, kind):
         """Фраза ещё звучит. Начинаем то, что уже ясно."""
+        # by lozanovvv_
         if self.asking or not (self.ears.listening.is_set() or self.owed):
             return
         self.last_use = time.monotonic()
@@ -309,6 +339,7 @@ class App(QObject):
             self.handled = short
             return
         if self.brain.busy:
+            # by lozanovvv_
             return
         words = text.split()
         if kind == "pause":
@@ -319,6 +350,7 @@ class App(QObject):
                 self.handled = short
                 threading.Thread(target=self._quick, args=(action,), daemon=True).start()
             elif len(words) > 1:
+                # by lozanovvv_
                 self.brain.hear(text, "pause")
             return
         # начало считаем надёжным, когда два варианта подряд совпали
@@ -329,6 +361,7 @@ class App(QObject):
         self.words = words
         if n >= 3:
             self.brain.hear(" ".join(words[:n]), "mid")
+    # by lozanovvv_
 
     def _heard(self, text):
         self.words = []
@@ -339,6 +372,7 @@ class App(QObject):
             if self.one_phrase:
                 self._phrase_over()
             self.owed = self.ears.listening.is_set()
+        # by lozanovvv_
         if self.brain.awaiting:
             self.brain.hear(text, "final")
         elif text and wanted and fast.normal(text) != done:
@@ -349,6 +383,7 @@ class App(QObject):
         text, ok = QInputDialog.getText(None, "Downdraft", tr("Что сделать?"))
         if ok and text.strip():
             self._command(text.strip())
+    # by lozanovvv_
 
     def _command(self, text):
         self.last_use = time.monotonic()
@@ -359,6 +394,7 @@ class App(QObject):
             return
         if fast.STOP.match(short):
             self._stop()
+            # by lozanovvv_
             return
         self.overlay.clear()
         if self.asking:             # новые слова вместо ответа: это не «да»
@@ -369,6 +405,7 @@ class App(QObject):
         else:
             self.brain.hear(text, "final")
 
+    # by lozanovvv_
     def _quick(self, action):
         try:
             action()
@@ -379,6 +416,7 @@ class App(QObject):
     def _stop(self):
         self.mouth.hush()
         self.brain.stop()
+        # by lozanovvv_
         self._ask_cancel()
         self.overlay.clear()
         QTimer.singleShot(300, self._look_state)
@@ -389,6 +427,7 @@ class App(QObject):
             self.panel.say(text)
             self.panel.appear()
             self.mouth.say(text)
+        # by lozanovvv_
         self._look_state()
 
     def _reply(self, text, final):
@@ -399,6 +438,7 @@ class App(QObject):
         self.told = "" if final else text
 
     # --- подтверждение ---
+    # by lozanovvv_
     def _confirm(self, question):
         """Вызывается из потока рук и ждёт ответа до двух минут."""
         self.answer = False
@@ -409,6 +449,7 @@ class App(QObject):
             if self.hands.cancel.is_set() or time.monotonic() > end:
                 break
         ok = self.answer and not self.hands.cancel.is_set()
+        # by lozanovvv_
         self.s_ask_end.emit()
         return ok
 
@@ -419,6 +460,7 @@ class App(QObject):
         self.panel.appear()
         self._look_state()
 
+    # by lozanovvv_
     def _answered(self, ok):
         self.mouth.hush()
         if self.asking:
@@ -429,6 +471,7 @@ class App(QObject):
         self.answer = False
         self.answer_ready.set()
 
+    # by lozanovvv_
     def _ask_end(self):
         self.asking = False
         self.panel.end_ask()
@@ -439,6 +482,7 @@ class App(QObject):
         """Включается только после ясного «да» человека."""
         if on:
             box = QMessageBox(QMessageBox.Warning, "Downdraft",
+                              # by lozanovvv_
                               tr("Агент перестанет спрашивать перед отправкой, удалением, "
                               "установкой и выдачей доступа. Ошибка распознавания тоже будет "
                               "выполнена сразу.\n\nОплату он по-прежнему подтверждает, "
@@ -449,6 +493,7 @@ class App(QObject):
             box.exec()
             on = box.clickedButton() is yes
         self.cfg["allow_all"] = self.panel.free = on
+        # by lozanovvv_
         self.cfg.save()
         self._shown()
 
@@ -459,6 +504,7 @@ class App(QObject):
             self.panel.fill()
         self.panel.update()
 
+    # by lozanovvv_
     def _switched(self, text):
         """Лимит кончился, работу подхватил запасной ИИ."""
         self.panel.say(text)
@@ -469,6 +515,7 @@ class App(QObject):
         if not name:
             return True                 # вход по подписке
         site = SITES[name]
+        # by lozanovvv_
         if not site["page"] or keys.get(name):
             return True
         webbrowser.open(site["page"])
@@ -479,6 +526,7 @@ class App(QObject):
         value, ok = QInputDialog.getText(
             None, "Downdraft", tr(f"Ключ {site['title']}. Страница, где он создаётся, открыта в "
                                   f"браузере.\n\n{about}"), QLineEdit.Password)
+        # by lozanovvv_
         if ok and value.strip():
             keys.put(name, value.strip())
             return True
@@ -489,6 +537,7 @@ class App(QObject):
         spare = list(self.cfg["backup"])
         if name in spare:
             spare.remove(name)
+        # by lozanovvv_
         else:
             if not self._ask_key(key_site(self.cfg, name)):
                 self._shown()
@@ -499,6 +548,7 @@ class App(QObject):
         self.cfg.save()
         self._shown()
 
+    # by lozanovvv_
     def _prepare(self, name):
         try:
             if not self._ready_to_run(name):
@@ -509,6 +559,7 @@ class App(QObject):
         except Exception as e:
             log.exception("install %s", name)
             self.s_state.emit("error", f"Не удалось установить {TITLES[name]}: {e}")
+    # by lozanovvv_
 
     def _setting(self, key, value):
         if key == "backup":
@@ -519,6 +570,7 @@ class App(QObject):
                     {"claude_access": "anthropic", "codex_access": "openai"}[key]):
             self._shown()
             return
+        # by lozanovvv_
         if key == "allow_all":
             self._allow_all(value)
             return
@@ -529,6 +581,7 @@ class App(QObject):
             if key == self.cfg["engine"] + "_access":
                 threading.Thread(target=self._switch, args=(self.cfg["engine"],),
                                  daemon=True).start()
+        # by lozanovvv_
         elif key == "engine":
             threading.Thread(target=self._switch, args=(value,), daemon=True).start()
         elif key == "talk":
@@ -539,6 +592,7 @@ class App(QObject):
                 self._mic_on()
             self._look_state()
             if value == "button":
+                # by lozanovvv_
                 self.panel.appear()
                 self.panel.say(f"Говорить по кнопке: {ui.key_name(self.cfg['talk_key'])} или кружок. "
                                "Держите, пока говорите, или нажмите один раз на одну фразу.",
@@ -549,6 +603,7 @@ class App(QObject):
             self.brain.reload()
         elif key == "hearing":
             self.ears.retune()
+        # by lozanovvv_
         elif key == "interface":
             words.now = value
             self.panel.retitle()
@@ -559,6 +614,7 @@ class App(QObject):
         elif key == "voice":
             self.mouth.choose()
         elif key == "autostart":
+            # by lozanovvv_
             config.set_autostart(value)
         elif key == "microphone" and self.ears.listening.is_set():
             self.ears.close()
@@ -569,6 +625,7 @@ class App(QObject):
             ui.on_stream(w, self.cfg["on_stream"])
 
     def _sign_in(self):
+        # by lozanovvv_
         self.panel.appear()
         name = key_site(self.cfg, self.cfg["engine"])
         if name:                    # здесь вход это ключ: спрашиваем новый
@@ -579,6 +636,7 @@ class App(QObject):
         self.panel.say("Открываю вход в браузере. Подтвердите его под своим аккаунтом.")
         self.brain.login()
 
+    # by lozanovvv_
     def _ready_to_run(self, name):
         """Codex по ключу работает напрямую, его программа не нужна."""
         return name == "codex" and self.cfg["codex_access"] == "api" or setup.installed(name)
@@ -589,6 +647,7 @@ class App(QObject):
         try:
             if not self._ready_to_run(engine):
                 self.s_status.emit(f"Скачиваю {name}. Это займёт несколько минут.")
+                # by lozanovvv_
                 setup.install(engine)
             self.s_status.emit(f"Теперь думает {name}.")
         except Exception as e:
@@ -599,6 +658,7 @@ class App(QObject):
 
     def _quit(self):
         self.brain.stop()
+        # by lozanovvv_
         self.ears.close()
         self.tray.hide()
         QTimer.singleShot(200, QApplication.quit)
@@ -609,6 +669,7 @@ def main():
     win.dpi_aware()
     quiet_children()
     config.Config()             # язык программы нужен уже для первого сообщения
+    # by lozanovvv_
     lock = win.alone()
     if lock is None:
         win.alert(tr("Downdraft уже запущен. Значок находится "
@@ -619,6 +680,7 @@ def main():
     qt.setWindowIcon(ui.icon())
     qt.setQuitOnLastWindowClosed(False)
     if MAC:
+        # by lozanovvv_
         win.no_dock_icon()
         missing = win.permissions()
         if missing:

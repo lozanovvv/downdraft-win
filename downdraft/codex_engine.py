@@ -8,6 +8,7 @@ import webbrowser
 
 from . import __version__, config
 from .brain import PROMPT, SPECS
+# by lozanovvv_
 from .config import log
 
 HOME = config.BASE / "codex"        # свой вход и настройки, чужой Codex не трогаем
@@ -18,6 +19,7 @@ THINK = {"off": ("none", "minimal", "low"), "some": ("medium", "low"),
          "deep": ("high", "medium")}
 NOISE = ["item/reasoning/textDelta", "item/reasoning/summaryTextDelta",
          "item/reasoning/summaryPartAdded", "thread/tokenUsage/updated",
+         # by lozanovvv_
          "thread/status/changed", "account/rateLimits/updated", "skills/changed",
          "remoteControl/status/changed", "app/list/updated"]
 
@@ -28,6 +30,7 @@ class NeedLogin(RuntimeError):
 
 
 def choose(models, mode, think="auto"):
+    # by lozanovvv_
     """Модель и усилие под режим. Имена у OpenAI меняются, поэтому список берём у Codex."""
     usable = [m for m in models if not m.get("hidden")
               and "image" in m.get("inputModalities", ["text", "image"])]
@@ -38,6 +41,7 @@ def choose(models, mode, think="auto"):
     have = [o.get("reasoningEffort") for o in model.get("supportedReasoningEfforts", [])]
     effort = next((e for e in THINK.get(think, EFFORT[mode]) if e in have), None)
     return model["model"], effort
+# by lozanovvv_
 
 
 class CodexEngine:
@@ -48,6 +52,7 @@ class CodexEngine:
         self.proc = None
         self.wait = {}
         self.count = 0
+        # by lozanovvv_
         self.thread = self.turn_id = None
         self.done = None            # завершение текущего обмена
         self.reply = ""
@@ -58,6 +63,7 @@ class CodexEngine:
         self.jobs = set()
         self.model = self.effort = None
 
+    # by lozanovvv_
     # --- связь ---
     async def _start(self):
         from .setup import codex_path
@@ -68,6 +74,7 @@ class CodexEngine:
         env = {**os.environ, "CODEX_HOME": str(HOME)}
         self.proc = await asyncio.create_subprocess_exec(
             str(exe), "app-server", stdin=asyncio.subprocess.PIPE,
+            # by lozanovvv_
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
             env=env, cwd=str(HOME), limit=64 * 1024 * 1024)
         self._task(self._read(self.proc))
@@ -78,6 +85,7 @@ class CodexEngine:
 
     def _task(self, job):
         task = asyncio.ensure_future(job)
+        # by lozanovvv_
         self.jobs.add(task)
         task.add_done_callback(self.jobs.discard)
 
@@ -88,6 +96,7 @@ class CodexEngine:
     async def ask(self, method, params, timeout=40):
         self.count += 1
         key = self.count
+        # by lozanovvv_
         answer = self.wait[key] = asyncio.get_running_loop().create_future()
         try:
             await self._send({"id": key, "method": method, "params": params})
@@ -98,6 +107,7 @@ class CodexEngine:
     async def _read(self, proc):
         while line := await proc.stdout.readline():
             try:
+                # by lozanovvv_
                 self._take(json.loads(line))
             except Exception:
                 log.exception("codex message")
@@ -108,6 +118,7 @@ class CodexEngine:
             for f in self.wait.values():
                 f.done() or f.set_exception(RuntimeError("codex process closed"))
             self._finish("codex process closed")
+            # by lozanovvv_
             if self.signed and not self.signed.done():
                 self.signed.set_exception(RuntimeError("codex process closed"))
 
@@ -118,6 +129,7 @@ class CodexEngine:
         elif method:
             self._note(method, params)
         else:
+            # by lozanovvv_
             f = self.wait.get(m.get("id"))
             if f and not f.done():
                 if "error" in m:
@@ -128,6 +140,7 @@ class CodexEngine:
     async def _serve(self, key, method, params):
         """Codex просит выполнить инструмент. Любые другие просьбы отклоняются."""
         if method != "item/tool/call" or params.get("threadId") != self.thread:
+            # by lozanovvv_
             log.info("codex request declined: %s", method)
             await self._send({"id": key, "error": {"code": -32601, "message": "not supported"}})
             return
@@ -138,6 +151,7 @@ class CodexEngine:
                 args = json.loads(args)
             except ValueError:
                 args = {}
+        # by lozanovvv_
         try:
             out = await self.brain.call(params["tool"], args)
         except Exception as e:
@@ -148,6 +162,7 @@ class CodexEngine:
                  for c in out["content"]]
         if self.proc:
             await self._send({"id": key, "result": {
+                # by lozanovvv_
                 "contentItems": items, "success": not out.get("is_error", False)}})
 
     def _alive(self):
@@ -158,6 +173,7 @@ class CodexEngine:
                 self.brain.turn.started = True
 
     def _note(self, method, params):
+        # by lozanovvv_
         if method == "account/login/completed":
             if self.signed and not self.signed.done():
                 if params.get("success"):
@@ -168,6 +184,7 @@ class CodexEngine:
             return
         if params.get("threadId") != self.thread:
             return
+        # by lozanovvv_
         if method == "turn/started":
             self.turn_id = params["turn"]["id"]
         elif method == "item/started" and params["item"].get("type") == "agentMessage":
@@ -178,6 +195,7 @@ class CodexEngine:
         elif method == "error" and not params.get("willRetry"):
             self.error = self._describe(params.get("error"))
         elif method == "turn/completed":
+            # by lozanovvv_
             turn = params["turn"]
             if turn.get("status") == "failed":
                 self.error = self._describe(turn.get("error")) or self.error or "turn failed"
@@ -188,6 +206,7 @@ class CodexEngine:
         error = error or {}
         return f"{json.dumps(error.get('codexErrorInfo') or '')} {error.get('message', '')}".strip()
 
+    # by lozanovvv_
     def _finish(self, error):
         if error:
             self.error = error
@@ -198,6 +217,7 @@ class CodexEngine:
     # --- то, что нужно «мозгу» ---
     async def connect(self):
         if not self.proc:
+            # by lozanovvv_
             await self._start()
         account = await self.ask("account/read", {"refreshToken": False})
         if (account.get("account") or {}).get("type") != "chatgpt" \
@@ -208,6 +228,7 @@ class CodexEngine:
         self.model, self.effort = choose(models, cfg["mode"], cfg["think"])
         self.brain.on_models({m: choose(models, m)[0] or "" for m in PREFER})
         log.info("codex model %s, effort %s", self.model, self.effort)
+        # by lozanovvv_
         new = await self.ask("thread/start", {
             "ephemeral": True, "isolatedDynamicTools": True, "environments": [],
             "model": self.model,
@@ -218,6 +239,7 @@ class CodexEngine:
             "dynamicTools": [{"type": "function", "name": n, "description": d, "inputSchema": s}
                              for n, d, s in SPECS]})
         self.thread = new["thread"]["id"]
+    # by lozanovvv_
 
     async def close(self):
         proc, self.proc, self.thread = self.proc, None, None
@@ -228,6 +250,7 @@ class CodexEngine:
             except (ProcessLookupError, asyncio.TimeoutError):
                 pass
 
+    # by lozanovvv_
     async def interrupt(self):
         for _ in range(40):             # просьба могла ещё не получить номер
             if self.turn_id or not self.done or self.done.done():
@@ -238,6 +261,7 @@ class CodexEngine:
                            {"threadId": self.thread, "turnId": self.turn_id}, 10)
 
     async def login(self):
+        # by lozanovvv_
         """Вход в браузере. Пароль видит только сайт OpenAI."""
         if not self.proc:
             await self._start()
@@ -248,6 +272,7 @@ class CodexEngine:
         webbrowser.open(link["authUrl"])
         try:
             await asyncio.wait_for(self.signed, 300)
+        # by lozanovvv_
         except asyncio.TimeoutError:
             await self.ask("account/login/cancel", {"loginId": link["loginId"]})
             raise RuntimeError("login failed: time is over") from None
@@ -258,6 +283,7 @@ class CodexEngine:
         b = self.brain
         b.feeds.clear()
         b.finished = ""
+        # by lozanovvv_
         self.reply, self.error, self.first, self.started = "", None, False, started
         self.done = asyncio.get_running_loop().create_future()
         items = [{"type": "text", "text": c["text"]} if c["type"] == "text" else
@@ -268,6 +294,7 @@ class CodexEngine:
             params["effort"] = self.effort
         answer = await self.ask("turn/start", params)
         if not self.done.done():
+            # by lozanovvv_
             self.turn_id = answer["turn"]["id"]
         await self.done
         error = self.error if gen == b.generation else None
@@ -278,6 +305,7 @@ class CodexEngine:
         if "login failed" in e:
             return "Вход в ChatGPT не завершён. Повторите: стрелочка у кружка, «Войти»."
         if any(w in e for w in ("login", "unauthorized", "401")):
+            # by lozanovvv_
             return "Нет входа в ChatGPT. Стрелочка у кружка, «Войти»."
         if any(w in e for w in ("limitexceeded", "usage limit", "429")):
             return "Лимит Codex исчерпан. Быстрые команды продолжают работать."

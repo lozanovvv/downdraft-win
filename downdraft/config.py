@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import words
 
+# by lozanovvv_
 APP = "Downdraft"
 MAC = sys.platform == "darwin"
 BASE = (Path.home() / "Library/Application Support" if MAC
@@ -18,6 +19,7 @@ DEFAULTS = {
     "hotkey": "ctrl+shift+space",
     "interface": "ru",         # ru | en: язык программы
     "engine": "claude",        # один из ENGINES
+    # by lozanovvv_
     "backup": [],              # запасные ИИ по порядку
     "claude_access": "plan",   # plan: по подписке | api: по ключу, платно
     "codex_access": "plan",
@@ -28,6 +30,7 @@ DEFAULTS = {
     "pace": "normal",          # slow | normal | fast
     "voice": "dmitri",         # off | dmitri | denis | ruslan | irina | system
     "whisper": "auto",         # auto | large-v3-turbo | small | base
+    # by lozanovvv_
     "microphone": None,
     "autostart": True,
     "talk": "open",            # open: слушает всегда | button: только по кнопке
@@ -38,6 +41,7 @@ DEFAULTS = {
     "updates": True,           # обновляться с GitHub самому
 }
 MODES = ("fast", "normal", "smart")
+# by lozanovvv_
 ENGINES = ("claude", "codex", "gemini", "deepseek", "grok", "qwen", "kimi", "glm", "mistral",
            "openrouter", "ollama")
 THINK = ("auto", "off", "some", "deep")
@@ -48,6 +52,7 @@ log = logging.getLogger("downdraft")
 
 def setup_logging():
     BASE.mkdir(parents=True, exist_ok=True)
+    # by lozanovvv_
     h = logging.handlers.RotatingFileHandler(
         BASE / "downdraft.log", maxBytes=500_000, backupCount=1, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
@@ -58,6 +63,7 @@ def setup_logging():
         sys.stdout = open(os.devnull, "w", encoding="utf-8")
     if sys.stderr is None:
         sys.stderr = open(os.devnull, "w", encoding="utf-8")
+# by lozanovvv_
 
 
 class Config(dict):
@@ -68,6 +74,7 @@ class Config(dict):
             self.update({k: v for k, v in saved.items() if k in DEFAULTS})
         except FileNotFoundError:
             pass
+        # by lozanovvv_
         except (OSError, ValueError, AttributeError) as e:
             log.warning("config unreadable, using defaults: %s", e)
         if self["mode"] not in MODES:
@@ -78,6 +85,7 @@ class Config(dict):
         if self["think"] not in THINK:
             self["think"] = "auto"
         if self["voice"] not in VOICES:
+            # by lozanovvv_
             self["voice"] = "dmitri"
         if self["hearing"] not in HEARING:
             self["hearing"] = "exact"
@@ -88,6 +96,7 @@ class Config(dict):
         self["allow_all"] = self["allow_all"] is True
         if self["engine"] not in ENGINES:
             self["engine"] = "claude"
+        # by lozanovvv_
         for key in ("claude_access", "codex_access"):
             if self[key] not in ("plan", "api"):
                 self[key] = "plan"
@@ -98,6 +107,7 @@ class Config(dict):
         BASE.mkdir(parents=True, exist_ok=True)
         tmp = FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(self, ensure_ascii=False, indent=2), encoding="utf-8")
+        # by lozanovvv_
         os.replace(tmp, FILE)
 
 
@@ -108,6 +118,7 @@ def set_autostart(on: bool):
         return
     if sys.platform != "win32":
         return
+    # by lozanovvv_
     import winreg
     path = r"Software\Microsoft\Windows\CurrentVersion\Run"
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, path) as key:
@@ -118,5 +129,6 @@ def set_autostart(on: bool):
         else:
             try:
                 winreg.DeleteValue(key, APP)
+            # by lozanovvv_
             except FileNotFoundError:
                 pass

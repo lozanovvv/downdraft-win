@@ -8,6 +8,7 @@ import sys
 import tempfile
 import threading
 import time
+# by lozanovvv_
 from pathlib import Path
 
 WIN, MAC = sys.platform == "win32", sys.platform == "darwin"
@@ -18,6 +19,7 @@ ENGINES = ("claude", "codex", "gemini", "deepseek", "grok", "qwen", "kimi", "glm
 LOG = Path(tempfile.gettempdir()) / "downdraft-setup.log"
 # доля времени каждого этапа
 WEIGHT = [2, 8, 34, 18, 6, 1, 30, 1]
+# by lozanovvv_
 
 
 def installed():
@@ -28,6 +30,7 @@ def installed():
                        (r"Software\Microsoft\Windows\CurrentVersion\Run", "Downdraft")):
         try:
             with winreg.OpenKey(winreg.HKEY_CURRENT_USER, path) as key:
+                # by lozanovvv_
                 value = winreg.QueryValueEx(key, name)[0]
         except OSError:
             continue
@@ -38,6 +41,7 @@ def installed():
     return None
 
 
+# by lozanovvv_
 def saved():
     """Настройки прежней установки, чтобы обновление их не сбросило."""
     base = Path.home() / "Library/Application Support" if MAC else \
@@ -48,6 +52,7 @@ def saved():
         return {}
 
 
+# by lozanovvv_
 def default_folder():
     if WIN:
         old = installed()
@@ -58,6 +63,7 @@ def default_folder():
 
 
 def payload():
+    # by lozanovvv_
     """Файлы программы: внутри установщика или, при разработке, рядом."""
     inside = HERE / "payload"
     return inside if inside.exists() else HERE.parent
@@ -68,6 +74,7 @@ class Cancelled(Exception):
 
 
 class Work(threading.Thread):
+    # by lozanovvv_
     def __init__(self, folder, choice, on_step, on_end):
         super().__init__(daemon=True)
         self.root, self.choice = Path(folder), choice
@@ -78,6 +85,7 @@ class Work(threading.Thread):
 
     def cancel(self):
         self.stop.set()
+        # by lozanovvv_
         if self.proc and self.proc.poll() is None:
             self.proc.kill()
 
@@ -88,6 +96,7 @@ class Work(threading.Thread):
 
     def call(self, *args, expect=60, must=True, env=None):
         """Запускает команду без окна. Полоса движется по времени, строки идут в журнал."""
+        # by lozanovvv_
         if self.stop.is_set():
             raise Cancelled()
         began = time.monotonic()
@@ -98,6 +107,7 @@ class Work(threading.Thread):
                 stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, text=True,
                 encoding="utf-8", errors="replace", env={**os.environ, "PYTHONUTF8": "1",
                                                          "PYTHONIOENCODING": "utf-8",
+                                                         # by lozanovvv_
                                                          "UV_PYTHON_INSTALL_DIR":
                                                          str(self.root / "python"),
                                                          "UV_NO_CONFIG": "1", **(env or {})},
@@ -108,6 +118,7 @@ class Work(threading.Thread):
                 for line in self.proc.stdout:
                     log.write(line)
                     clean = re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+                    # by lozanovvv_
                     if clean:
                         last[0] = clean[:90]
             reader = threading.Thread(target=read, daemon=True)
@@ -118,6 +129,7 @@ class Work(threading.Thread):
                 time.sleep(0.1)
             reader.join(3)
         if self.stop.is_set():
+            # by lozanovvv_
             raise Cancelled()
         if must and self.proc.returncode:
             raise RuntimeError(last[0] or f"код {self.proc.returncode}")
@@ -128,6 +140,7 @@ class Work(threading.Thread):
         return self.root / (".venv/Scripts/python.exe" if WIN else ".venv/bin/python")
 
     # --- этапы ---
+    # by lozanovvv_
     def run(self):
         try:
             LOG.write_text("", encoding="utf-8")
@@ -138,6 +151,7 @@ class Work(threading.Thread):
                     raise Cancelled()
                 self.say(0)
                 job()
+                # by lozanovvv_
                 self.say(1)
             self.on_end("")
         except Cancelled:
@@ -148,6 +162,7 @@ class Work(threading.Thread):
             self.on_end(str(e) or type(e).__name__)
 
     def quit_running(self):
+        # by lozanovvv_
         """Закрывает прежний Downdraft из этой же папки, чтобы заменить его файлы."""
         if WIN:
             script = ("Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -and "
@@ -158,6 +173,7 @@ class Work(threading.Thread):
                       env={"DD_ROOT": str(self.root / ".venv") + os.sep})
         elif (self.root / ".venv").exists():
             self.call("pkill", "-f", re.escape(str(self.root)) + ".*Downdraft.pyw", must=False,
+                      # by lozanovvv_
                       expect=2)
 
     def copy(self):
@@ -168,6 +184,7 @@ class Work(threading.Thread):
                      "login.command", "requirements.txt", "LICENSE", "README.md"):
             a, b = source / name, self.root / name
             if a.is_dir():
+                # by lozanovvv_
                 shutil.rmtree(b, ignore_errors=True)
                 shutil.copytree(a, b, ignore=shutil.ignore_patterns("__pycache__"))
             elif a.exists():
@@ -178,6 +195,7 @@ class Work(threading.Thread):
     def uv(self, *args, **kw):
         exe = HERE / ("uv.exe" if WIN else "uv")
         return self.call(exe if exe.exists() else shutil.which("uv") or "uv", *args, **kw)
+    # by lozanovvv_
 
     def venv(self):
         if self.python.exists() and not self.call(self.python, "-m", "pip", "--version",
@@ -188,6 +206,7 @@ class Work(threading.Thread):
 
     def packages(self):
         self.uv("pip", "install", "--python", self.python, "-r", "requirements.txt", expect=60)
+    # by lozanovvv_
 
     def nvidia(self):
         if WIN and shutil.which("nvidia-smi"):
@@ -198,6 +217,7 @@ class Work(threading.Thread):
         engine = self.choice["engine"]
         if engine == "claude" or engine == "codex" and self.choice["codex_access"] == "plan":
             code = f"from downdraft import setup; setup.install({engine!r})"
+            # by lozanovvv_
             self.call(self.python, "-c", code, expect=30)
 
     def options(self):
@@ -208,6 +228,7 @@ class Work(threading.Thread):
     def models(self):
         if self.choice["models"]:       # без моделей программа скачает их сама при запуске
             self.call(self.python, "-m", "downdraft.setup", "prepare", must=False, expect=120)
+    # by lozanovvv_
 
     def icons(self):
         if MAC:
@@ -231,6 +252,7 @@ $v=@{DisplayName='Downdraft';Publisher='lozanovvv_';DisplayIcon="$r\Downdraft.ic
 foreach($n in $v.Keys){Set-ItemProperty $k $n $v[$n]}
 Set-ItemProperty $k NoModify 1 -Type DWord; Set-ItemProperty $k NoRepair 1 -Type DWord
 """
+        # by lozanovvv_
         (self.root / "uninstall.ps1").write_text(UNINSTALL, encoding="utf-8-sig")
         self.call("powershell", "-NoProfile", "-Command", script, expect=4, env={
             "DD_ROOT": str(self.root), "DD_DESK": "1" if self.choice["desktop"] else "0",
@@ -241,6 +263,7 @@ Set-ItemProperty $k NoModify 1 -Type DWord; Set-ItemProperty $k NoRepair 1 -Type
         app = Path.home() / "Applications/Downdraft.app/Contents"
         (app / "MacOS").mkdir(parents=True, exist_ok=True)
         (app / "Resources").mkdir(exist_ok=True)
+        # by lozanovvv_
         shutil.copy2(self.root / "Downdraft.icns", app / "Resources/Downdraft.icns")
         import plistlib
         (app / "Info.plist").write_bytes(plistlib.dumps({
@@ -251,6 +274,7 @@ Set-ItemProperty $k NoModify 1 -Type DWord; Set-ItemProperty $k NoRepair 1 -Type
                 "Downdraft слушает ваши команды. Речь распознаётся на этом Mac."}))
         import shlex
         run = app / "MacOS/Downdraft"
+        # by lozanovvv_
         run.write_text(f"#!/bin/bash\ncd {shlex.quote(str(self.root))}\n"
                        'exec .venv/bin/python Downdraft.pyw "$@"\n')
         run.chmod(0o755)
@@ -261,6 +285,7 @@ Set-ItemProperty $k NoModify 1 -Type DWord; Set-ItemProperty $k NoRepair 1 -Type
                 link.symlink_to(app.parent)
 
 
+# by lozanovvv_
 UNINSTALL = r"""# Удаление Downdraft, by lozanovvv_
 $r = Split-Path $MyInvocation.MyCommand.Path
 Add-Type -AssemblyName System.Windows.Forms
@@ -276,6 +301,7 @@ Set-Location $env:TEMP
 foreach ($n in '.venv', 'python', 'codex', 'downdraft', 'Downdraft.pyw', 'Downdraft.ico', 'Downdraft.icns', 'login.bat', 'login.command', 'requirements.txt', 'LICENSE', 'README.md', 'update', 'uninstall.ps1') { Remove-Item -LiteralPath (Join-Path $r $n) -Recurse -Force -ErrorAction SilentlyContinue }
 if (-not (Get-ChildItem -LiteralPath $r -Force)) { Remove-Item -LiteralPath $r }
 """
+# by lozanovvv_
 
 
 def version():
@@ -286,6 +312,7 @@ def version():
 def launch(root, sign_in):
     root = Path(root)
     if MAC:
+        # by lozanovvv_
         subprocess.Popen(["open", str(Path.home() / "Applications/Downdraft.app")])
         if sign_in:
             subprocess.Popen(["open", "-a", "Terminal", str(root / "login.command")])

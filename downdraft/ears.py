@@ -8,6 +8,7 @@ import threading
 import time
 from pathlib import Path
 from types import SimpleNamespace
+# by lozanovvv_
 
 import numpy as np
 
@@ -18,6 +19,7 @@ BLOCK = 480                 # 30 мс
 SPECULATE = 7               # 210 мс тишины: начинаем распознавать заранее
 FINISH = 15                 # 450 мс тишины: фраза закончена
 CAREFUL = 20                # 600 мс в точных режимах: не рвём фразу на вдохе
+# by lozanovvv_
 PARTIAL_EVERY = 0.45
 MAX_SECONDS = 28
 GHOSTS = re.compile(        # whisper выдумывает эти фразы на тишине
@@ -28,6 +30,7 @@ HINT = {"ru": "Открой Discord, Chrome, YouTube, Steam, Telegram. Нажм�
 
 
 def _bare(text):
+    # by lozanovvv_
     return " ".join(re.sub(r"[^\w]+", " ", text.lower()).split())
 
 
@@ -38,6 +41,7 @@ def is_ghost(text):
         any(bare in _bare(h) for h in HINT.values())
 
 
+# by lozanovvv_
 def _add_cuda_dlls():
     """Библиотеки NVIDIA ставятся через pip, путь к ним надо показать Windows."""
     if sys.platform != "win32":
@@ -48,6 +52,7 @@ def _add_cuda_dlls():
             os.environ["PATH"] = f"{d}{os.pathsep}{os.environ['PATH']}"
 
 
+# by lozanovvv_
 class AppleModel:
     """Whisper на графическом ядре Apple с тем же вызовом, что у faster-whisper."""
 
@@ -58,6 +63,7 @@ class AppleModel:
         self.transcribe(np.zeros(RATE, np.float32), "ru")
 
     def transcribe(self, audio, language=None, initial_prompt=None, hotwords=None,
+                   # by lozanovvv_
                    temperature=0.0, **_):
         hint = " ".join(x for x in (initial_prompt, hotwords) if x) or None
         out = self.run(audio, path_or_hf_repo=self.repo, language=language, verbose=None,
@@ -68,6 +74,7 @@ class AppleModel:
                                     no_speech_prob=s["no_speech_prob"]) for s in out["segments"]]
         lang = out.get("language") or language or "ru"
         return segments, SimpleNamespace(language=lang, all_language_probs=[(lang, 1.0)])
+# by lozanovvv_
 
 
 class Recognizer:
@@ -78,6 +85,7 @@ class Recognizer:
         self.gpu = False
         self.name = ""
         self.last = "ru"            # язык прошлой фразы
+        # by lozanovvv_
         self.words = lambda: ""     # имена открытых программ
 
     def wanted(self):
@@ -88,6 +96,7 @@ class Recognizer:
     def load(self):
         _add_cuda_dlls()
         if sys.platform == "darwin" and platform.machine() == "arm64":
+            # by lozanovvv_
             try:
                 want = self.wanted()
                 self.status("Загружаю распознавание речи. Первый раз это займёт несколько минут.")
@@ -98,6 +107,7 @@ class Recognizer:
             except Exception as e:
                 log.warning("mlx whisper failed: %r", e)
         from faster_whisper import WhisperModel
+        # by lozanovvv_
         want = self.wanted()
         self.status("Загружаю распознавание речи. Первый раз это займёт несколько минут.")
         plans = [("cuda", "int8_float16", want), ("cuda", "int8_float16", "large-v3-turbo"),
@@ -108,6 +118,7 @@ class Recognizer:
             try:
                 model = WhisperModel(name, device=device, compute_type=compute)
                 list(model.transcribe(np.zeros(RATE, np.float32), language="ru")[0])
+                # by lozanovvv_
                 self.model, self.gpu, self.name = model, device == "cuda", name
                 log.info("whisper %s on %s", name, device)
                 return
@@ -118,6 +129,7 @@ class Recognizer:
 
     def _start(self, audio, lang, beam, final, hint):
         return self.model.transcribe(
+            # by lozanovvv_
             audio, language=lang, beam_size=beam, vad_filter=final,
             condition_on_previous_text=False, without_timestamps=True,
             temperature=[0.0, 0.2, 0.4] if final else 0.0, initial_prompt=HINT[hint],
@@ -128,6 +140,7 @@ class Recognizer:
         """(текст, уверенность)."""
         good = [s for s in segments if s.no_speech_prob < 0.75 and s.avg_logprob > -1.2]
         text = " ".join(s.text.strip() for s in good).strip()
+        # by lozanovvv_
         sure = sum(s.avg_logprob for s in good) / len(good) if good else -9.0
         return ("", -9.0) if is_ghost(text) else (text, sure)
 
@@ -138,6 +151,7 @@ class Recognizer:
         if lang != "auto":
             return self._collect(self._start(audio, lang, beam, final, lang)[0])[0]
         # язык и текст за один проход: отдельное определение языка удваивало ожидание
+        # by lozanovvv_
         segments, info = self._start(audio, None, beam, final, self.last)
         probs = dict(info.all_language_probs or [])
         ru, en = probs.get("ru", 0), probs.get("en", 0)
@@ -148,6 +162,7 @@ class Recognizer:
         text, sure = self._collect(segments)
         if careful and min(ru, en) > 0.25 * max(ru, en):    # язык неясен: сверяем оба
             other, better = self._collect(self._start(audio, second, beam, final, second)[0])
+            # by lozanovvv_
             if other and better > sure + 0.05:
                 text = other
         return text
@@ -158,6 +173,7 @@ class Phrase:
 
     def __init__(self):
         self.floor = 0.004
+        # by lozanovvv_
         self.pre = []
         self.finish = FINISH
         self.hold = False           # кнопка нажата: конец фразы решает человек
@@ -168,6 +184,7 @@ class Phrase:
         self.silent = 0
         self.voiced = 0
         self.active = False
+    # by lozanovvv_
 
     def feed(self, block):
         """Возвращает: None, 'start', 'speech', 'pause' или 'end'."""
@@ -178,6 +195,7 @@ class Phrase:
             self.pre = (self.pre + [block])[-12:]
             self.voiced = self.voiced + 1 if loud else 0
             if self.voiced < 3:
+                # by lozanovvv_
                 return None
             self.active, self.blocks, self.silent = True, list(self.pre), 0
             self.pre = []
@@ -188,6 +206,7 @@ class Phrase:
                 len(self.blocks) * BLOCK > MAX_SECONDS * RATE:
             return "end"
         return "pause" if self.silent == SPECULATE else "speech"
+    # by lozanovvv_
 
     def audio(self):
         return np.concatenate(self.blocks)
@@ -198,6 +217,7 @@ class Ears(threading.Thread):
         super().__init__(daemon=True, name="ears")
         self.cfg = cfg
         self.rec = Recognizer(cfg, status)
+        # by lozanovvv_
         self.on_partial, self.on_final = on_partial, on_final
         self.on_level, self.status, self.on_ready = on_level, status, on_ready
         self.blocks = queue.Queue(maxsize=400)
@@ -208,6 +228,7 @@ class Ears(threading.Thread):
         self.phrase = Phrase()
         self.failed = ""
         self.deaf = lambda: False   # звучит голос самого агента
+    # by lozanovvv_
 
     # --- включение и выключение микрофона ---
     def open(self):
@@ -218,6 +239,7 @@ class Ears(threading.Thread):
             while not self.blocks.empty():
                 self.blocks.get_nowait()
 
+            # by lozanovvv_
             def grab(data, frames, when, flags):
                 try:
                     self.blocks.put_nowait(data[:, 0].copy())
@@ -228,6 +250,7 @@ class Ears(threading.Thread):
                                     callback=grab)
             stream.start()
             self.stream = stream
+            # by lozanovvv_
             self.listening.set()
 
     def close(self):
@@ -238,6 +261,7 @@ class Ears(threading.Thread):
                 self.stream.close()
                 self.stream = None
             self.on_level(0.0)
+    # by lozanovvv_
 
     def finish(self):
         """Кнопку отпустили: дослушать записанное и сразу распознать."""
@@ -248,6 +272,7 @@ class Ears(threading.Thread):
     def retune(self):
         """Другая точность. Прежняя модель слушает, пока новая скачивается."""
         def fetch():
+            # by lozanovvv_
             name = self.rec.wanted()
             if self.failed or not self.rec.gpu or name == self.rec.name:
                 if name == "large-v3" and not self.rec.gpu:
@@ -258,6 +283,7 @@ class Ears(threading.Thread):
                 apple = isinstance(self.rec.model, AppleModel)
                 if name == "large-v3":
                     self.status("Готовлю максимальное распознавание. Первый раз скачивается "
+                                # by lozanovvv_
                                 "около 3 ГБ, до этого работает прежнее.")
                 if apple:
                     from huggingface_hub import snapshot_download
@@ -268,6 +294,7 @@ class Ears(threading.Thread):
                     download_model(name)
                 self.jobs.put(("load", 0, None))
             except Exception as e:
+                # by lozanovvv_
                 log.warning("download %s: %r", name, e)
                 self.status(f"Модель речи не скачалась: {e}. Работает прежняя.")
         threading.Thread(target=fetch, daemon=True, name="fetch").start()
@@ -278,6 +305,7 @@ class Ears(threading.Thread):
             return
         self.rec.load()
         self.status("Новое распознавание работает." if self.rec.name == want else
+                    # by lozanovvv_
                     "Максимальной модели не хватило видеопамяти, оставлена точная.")
 
     def run(self):
@@ -288,6 +316,7 @@ class Ears(threading.Thread):
             self.status(f"Голос недоступен: {e}. Команды можно печатать.")
             return
         self.on_ready()
+        # by lozanovvv_
         threading.Thread(target=self._work, daemon=True, name="whisper").start()
         phrase, version, last_partial = self.phrase, 0, 0.0
         while True:
@@ -298,6 +327,7 @@ class Ears(threading.Thread):
                     phrase.reset()      # микрофон выключили посреди фразы
                     self.on_final("")
                 continue
+            # by lozanovvv_
             if block is None:
                 if phrase.active:
                     kind = "commit" if phrase.silent >= SPECULATE else "final"
@@ -308,6 +338,7 @@ class Ears(threading.Thread):
                 continue
             if self.deaf():
                 if phrase.active:
+                    # by lozanovvv_
                     phrase.reset()
                 self.on_level(0.0)
                 continue
@@ -318,6 +349,7 @@ class Ears(threading.Thread):
             if event == "start":
                 version += 1
                 last_partial = now
+            # by lozanovvv_
             elif event == "speech" and phrase.silent == 0 and self.rec.gpu \
                     and now - last_partial > PARTIAL_EVERY and self.jobs.empty():
                 last_partial = now
@@ -328,6 +360,7 @@ class Ears(threading.Thread):
             elif event == "pause":
                 version += 1
                 self.jobs.put(("early", version, phrase.audio()))
+            # by lozanovvv_
             elif event == "end":
                 # если после ранней попытки человек не говорил, её результат годится
                 kind = "commit" if phrase.silent >= phrase.finish else "final"
@@ -338,6 +371,7 @@ class Ears(threading.Thread):
         early = (None, "")
         while True:
             kind, version, audio = self.jobs.get()
+            # by lozanovvv_
             try:
                 if kind == "load":
                     self._swap()
@@ -348,6 +382,7 @@ class Ears(threading.Thread):
                     text = self.rec.text(audio, final=kind != "partial")
                 if kind == "early":
                     early = (version, text)
+                # by lozanovvv_
                 if kind in ("partial", "early"):
                     if text:
                         self.on_partial(text, "pause" if kind == "early" and not self.phrase.hold
