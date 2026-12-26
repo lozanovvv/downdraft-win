@@ -17,8 +17,8 @@ EN = {
     "Язык речи": "Speech language", "Русский и английский": "Russian and English",
     "Русский": "Russian", "Английский": "English", "Распознавание": "Speech recognition",
     "Быстрое": "Fast", "Точное": "Accurate", "Максимальное (3 ГБ)": "Best (3 GB)",
-    "Голос ответа": "Voice", "Выключен": "Off", "Дмитрий": "Dmitri", "Денис": "Denis",
-    "Руслан": "Ruslan", "Ирина": "Irina", "Голос Mac": "Mac voice",
+    "Голос ответа": "Voice", "Выключен": "Off", "Дмитрий": "John", "Денис": "Norman",
+    "Руслан": "Bryce", "Ирина": "Kristin", "Голос Mac": "Mac voice",
     # by lozanovvv_
     "Голос Windows": "Windows voice", "Скорость курсора": "Cursor speed", "Медленно": "Slow",
     "Обычно": "Normal", "Мгновенно": "Instant", "Микрофон": "Microphone", "Системный": "System",

@@ -379,7 +379,7 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
     monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(OutputStream=Out))
     cfg, talking = {"voice": "dmitri"}, [False]
     m = Mouth(cfg, lambda v: None, print, lambda: talking[0])
-    m._load = lambda name: None
+    m._load = lambda name, english=None: None
     m._sound = lambda text: iter([(22050, np.ones(1024 * 200, "f4"))])
     m.start()
     # by lozanovvv_
@@ -582,7 +582,7 @@ def test_every_label_has_an_english_name():
         for text in [*shown, *(t for _, t in ui.SWITCHES), "Подтвердите отправку: Hello",
                      # by lozanovvv_
                      "Лимит Codex исчерпан. Продолжает Gemini.", "Обычная, Sonnet",
-                     "Скачиваю голос Дмитрий, около 60 МБ. Один раз.",
+                     "Скачиваю голос John, около 60 МБ. Один раз.",
                      "Нет входа в Claude. Стрелочка у кружка, «Войти».",
                      "Нет связи с Codex. Проверьте интернет и VPN.",
                      "Не выполнено: программа «Foo» не найдена в меню «Пуск»"]:

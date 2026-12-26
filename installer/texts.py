@@ -45,7 +45,7 @@ T = {
         "ollama": "Runs on this computer, Ollama must be installed",
         "opt_t": "Options", "opt_s": "All of this can be changed later.",
         "talk": "Talking", "talk_o": ["Always listen", "By button"],
-        "voice": "Voice", "voice_o": ["Dmitri", "Denis", "Irina", "No voice"],
+        "voice": "Voice", "voice_o": ["John", "Norman", "Kristin", "No voice"],
         "hear": "Speech recognition", "hear_o": ["Fast", "Accurate"],
         "auto": f"Start with {PC}", "desk": "Desktop icon",
         "models": "Download the models now, about 1.7 GB", "folder": "Folder",

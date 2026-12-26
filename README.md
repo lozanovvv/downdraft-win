@@ -53,6 +53,10 @@ Pick a main one and any number of spares. When a limit runs out, the next AI tak
 
 Keys are kept in the password store of the system, never in files.
 
+## Voices
+
+Answers are spoken on your computer, in the language of the answer. Four voices, each with a Russian pair: John, Norman, Bryce and Kristin. Or pick the voice of the system, or switch it off.
+
 ## Install
 
 <p align="center"><img src="docs/installer.png" alt="Installer" width="100%"></p>
@@ -86,7 +90,7 @@ Keys are kept in the password store of the system, never in files.
 ## More
 
 - [Full guide, in Russian](docs/GUIDE.ru.md)
-- Code is under the MIT licence. The Piper voice engine is installed separately and is GPL-3.0. The voice Ruslan is for non-commercial use only (CC BY-NC-SA 4.0).
+- Code is under the MIT licence. The Piper voice engine is installed separately and is GPL-3.0. English voices are in the public domain. The Russian voice paired with Bryce is for non-commercial use only (CC BY-NC-SA 4.0).
 - Not affiliated with Anthropic, OpenAI, Google, OpenRouter or Ollama.
 
 <p align="right"><sub>by lozanovvv_</sub></p>
