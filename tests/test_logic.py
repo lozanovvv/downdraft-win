@@ -7,23 +7,23 @@ import numpy as np
 import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
-if sys.platform != "win32":
-    # by lozanovvv_
-    fake = types.ModuleType("downdraft.win")
-    fake.Window = types.SimpleNamespace
-    fake.pressed = []
-    fake.press = fake.pressed.append
-    fake.yield_focus = lambda: None
-    fake.guarded = lambda: False
-    fake.find_app = lambda n: ("Discord", "id") if n == "discord" else None
-    fake.open_target = lambda n: n
-    fake.MAGIC = 1
-    fake.CMD, fake.DEAF = "ctrl", "глухо"
-    # by lozanovvv_
-    fake.set_autostart = lambda on: None
-    sys.modules["downdraft.win"] = fake
-    import downdraft
-    downdraft.win = fake
+# настоящие окна и клавиши в тестах не трогаем ни на одной системе
+# by lozanovvv_
+fake = types.ModuleType("downdraft.win")
+fake.Window = types.SimpleNamespace
+fake.pressed = []
+fake.press = fake.pressed.append
+fake.yield_focus = lambda: None
+fake.guarded = lambda: False
+fake.find_app = lambda n: ("Discord", "id") if n == "discord" else None
+fake.open_target = lambda n: n
+fake.MAGIC = 1
+fake.CMD, fake.DEAF = "ctrl", "глухо"
+# by lozanovvv_
+fake.set_autostart = lambda on: None
+sys.modules["downdraft.win"] = fake
+import downdraft  # noqa: E402
+downdraft.win = fake
 from downdraft import ears, eyes, fast, safety  # noqa: E402
 
 
