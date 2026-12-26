@@ -64,7 +64,7 @@ def test_fast_commands():
     assert fast.run("Открой Discord.")
     assert fast.run("Открой ютуб")
     # by lozanovvv_
-    assert fast.run("Сделай громче!") and sys.modules["downdraft.win"].pressed
+    assert fast.run("Сделай громче!") and fake.pressed
     assert fast.run("Открой Discord и напиши Илье привет") is False
     assert fast.run("Открой неизвестное") is False
     for t in ("Стоп.", "стоп стоп", "Stop!"):
@@ -240,17 +240,20 @@ def test_settings_open_under_the_arrow(monkeypatch):
     press("Говорить по кнопке")
     assert p.sheet == "main" and "Кнопка разговора" in titles()
     # by lozanovvv_
+    press("Ещё")
     press("Микрофон")
     press("Headset")
+    assert p.sheet == "more"                # выбор возвращает туда, где был
     press("Видно на демонстрации экрана")
     assert got == [("talk", "button"), ("microphone", 3), ("on_stream", False)]
+    p.b_close.click()
     press("Модель")
     p.b_close.click()                       # «Назад» ничего не меняет
     assert p.sheet == "main" and len(got) == 3
+    # by lozanovvv_
     p.say("Пояснение", about_settings=True)
     assert p.sheet == "main" and p.note
     p.ask("Подтвердите отправку")           # вопрос важнее настроек
-    # by lozanovvv_
     assert p.sheet is None and p.opened and not p.rows
     qt.processEvents()
 
@@ -258,10 +261,10 @@ def test_settings_open_under_the_arrow(monkeypatch):
 @pytest.mark.parametrize("text,want", [
     ("Нажми T.", ("t", 1)), ("нажми т", ("t", 1)), ("Нажми клавишу «тэ»", ("t", 1)),
     ("Нажми F5", ("f5", 1)), ("нажми ф 5", ("f5", 1)), ("нажми пробел два раза", ("space", 2)),
+    # by lozanovvv_
     ("press the key B twice", ("b", 2)), ("нажми 5", ("5", 1)),
     ("Нажми Enter", None), ("нажми delete", None), ("нажми на кнопку отправить", None),
     ("нажми т и напиши привет", None), ("нажми alt f4", None), ("нажми ок", None)])
-# by lozanovvv_
 def test_one_key_by_voice(text, want):
     assert fast.tap(text) == want
 
@@ -269,10 +272,10 @@ def test_one_key_by_voice(text, want):
 def test_held_key_is_released_when_stopped():
     from contextlib import contextmanager
 
+    # by lozanovvv_
     from downdraft import hands, win
     seen = []
 
-    # by lozanovvv_
     @contextmanager
     def held(keys):
         seen.append("down " + keys)
@@ -280,10 +283,10 @@ def test_held_key_is_released_when_stopped():
             yield
         finally:
             seen.append("up " + keys)
+    # by lozanovvv_
 
     old = getattr(win, "held", None), win.foreground if hasattr(win, "foreground") else None
     win.held, win.foreground = held, lambda: None
-    # by lozanovvv_
     try:
         h = hands.Hands({"pace": "normal"}, lambda q: True)
         h.batch_start = 0.0
@@ -291,10 +294,10 @@ def test_held_key_is_released_when_stopped():
         h.cancel.set()
         h._check = lambda n=[0]: n.__setitem__(0, n[0] + 1) or (
             (_ for _ in ()).throw(hands.Stopped()) if n[0] > 1 else None)
+        # by lozanovvv_
         with pytest.raises(hands.Stopped):
             h._do({"do": "key", "keys": "w", "seconds": 9})
         assert seen == ["down w", "up w"] * 2
-    # by lozanovvv_
     finally:
         win.held, win.foreground = old
 
@@ -302,10 +305,10 @@ def test_held_key_is_released_when_stopped():
 def test_hint_is_not_taken_for_speech():
     assert ears.is_ghost("Открой Discord, Chrome, YouTube, Steam")
     assert ears.is_ghost("Субтитры сделал DimaTorzok")
+    # by lozanovvv_
     assert not ears.is_ghost("Открой Discord")
     assert not ears.is_ghost("Открой Discord и напиши Илье")
 
-# by lozanovvv_
 
 def test_language_and_text_take_one_pass():
     r = ears.Recognizer({"language": "auto", "hearing": "exact"}, print)
@@ -313,10 +316,10 @@ def test_language_and_text_take_one_pass():
     said = {"ru": ("опен стим", -0.9), "en": ("open Steam", -0.2)}
 
     def start(audio, language, beam_size, **k):
+        # by lozanovvv_
         lang = language or max(probs, key=probs.get)
         asked.append((language, beam_size))
         text, sure = said.get(lang, ("?", -1))
-        # by lozanovvv_
         return ([types.SimpleNamespace(text=text, avg_logprob=sure, no_speech_prob=0)],
                 types.SimpleNamespace(language=lang, all_language_probs=list(probs.items())))
     r.model = types.SimpleNamespace(transcribe=start)
@@ -324,10 +327,10 @@ def test_language_and_text_take_one_pass():
     asked.clear()
     probs["en"] = 0.5                       # язык неясен: берём более уверенный вариант
     assert r.text(None) == "open Steam" and asked == [(None, 5), ("en", 5)]
+    # by lozanovvv_
     asked.clear()
     r.cfg["hearing"] = "fast"
     assert r.text(None) == "опен стим" and asked == [(None, 3)]
-    # by lozanovvv_
     asked.clear()
     probs["uk"] = 0.95                      # приняли русский за украинский
     assert r.text(None) == "опен стим" and asked == [(None, 3), ("ru", 3)]
@@ -335,10 +338,10 @@ def test_language_and_text_take_one_pass():
 
 def test_voice_reads_only_what_makes_sense():
     from downdraft.mouth import clean, is_english
+    # by lozanovvv_
     assert clean("**Готово**, см. https://a.b/c?d=1 «Файл» 🚀") == "Готово, см. ссылка Файл"
     assert clean("—") == "" and clean("🚀") == ""
     long = clean("Первое предложение. " * 40)
-    # by lozanovvv_
     assert len(long) <= 400 and long.endswith(".")
     assert is_english("Done, mail is open.") and not is_english("Готово, Telegram открыт.")
 
@@ -346,10 +349,10 @@ def test_voice_reads_only_what_makes_sense():
 def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
     import threading
     import time
+    # by lozanovvv_
 
     from downdraft.mouth import Mouth
     wrote, gate = [], threading.Event()
-    # by lozanovvv_
 
     class Out:
         def __init__(self, **k):
@@ -357,10 +360,10 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
 
         def start(self):
             pass
+        # by lozanovvv_
 
         def write(self, part):
             wrote.append(m.deaf())
-            # by lozanovvv_
             gate.set()
             time.sleep(0.01)
 
@@ -368,10 +371,10 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
             wrote.append("abort")
 
         def stop(self):
+            # by lozanovvv_
             wrote.append("stop")
 
         def close(self):
-            # by lozanovvv_
             pass
     monkeypatch.setitem(sys.modules, "sounddevice", types.SimpleNamespace(OutputStream=Out))
     cfg, talking = {"voice": "dmitri"}, [False]
@@ -379,10 +382,10 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
     m._load = lambda name: None
     m._sound = lambda text: iter([(22050, np.ones(1024 * 200, "f4"))])
     m.start()
+    # by lozanovvv_
     m.say("Длинный ответ")
     assert gate.wait(2)
     m.hush()
-    # by lozanovvv_
     time.sleep(0.1)
     assert wrote[1] is True and wrote[-1] == "abort" and not m.sounding and m.deaf()
     time.sleep(0.25)
@@ -390,10 +393,10 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
     wrote.clear()
     talking[0] = True                       # человек говорит: не перебиваем
     m.say("Ответ")
+    # by lozanovvv_
     time.sleep(0.05)
     talking[0], cfg["voice"] = False, "off"
     m.say("Ответ")
-    # by lozanovvv_
     time.sleep(0.05)
     assert wrote == []
 
@@ -401,10 +404,10 @@ def test_voice_can_be_cut_and_mutes_the_microphone(monkeypatch):
 class FakeEngine:
     """Отвечает по сценарию: список пар (ответ, ошибка)."""
 
+    # by lozanovvv_
     def __init__(self, brain, name, plan):
         self.brain, self.name, self.plan, self.heard = brain, name, plan, []
 
-    # by lozanovvv_
     async def connect(self):
         if self.plan == "down":
             raise RuntimeError("login required")
@@ -412,10 +415,10 @@ class FakeEngine:
     async def close(self):
         pass
 
+    # by lozanovvv_
     async def exchange(self, content, gen, started):
         self.heard.append(content[-1]["text"])
         step = self.plan.pop(0)
-        # by lozanovvv_
         if step == "act":
             await self.brain.call("act", {"steps": [{"do": "key", "keys": "t"}]})
             step = self.plan.pop(0)
@@ -423,10 +426,10 @@ class FakeEngine:
 
     def explain(self, e):
         return f"Лимит {self.name} исчерпан. Подробности." if "limit" in e else ""
+# by lozanovvv_
 
 
 def make_brain(plans, backup):
-    # by lozanovvv_
     from downdraft import brain
     seen = {"reply": [], "switch": [], "error": []}
     shot = types.SimpleNamespace(blocks=lambda: [], small=None, image=b"", elements=[],
@@ -434,10 +437,10 @@ def make_brain(plans, backup):
     hands = types.SimpleNamespace(
         look=lambda: shot, cancel=__import__("threading").Event(), speaking="",
         steer=__import__("threading").Event(), run=lambda feed: (list(feed), ("1. pressed t", shot))[1])
+    # by lozanovvv_
     b = brain.Brain({"engine": "claude", "backup": backup, "mode": "normal", "think": "auto"},
                     hands, lambda s, t: s == "error" and seen["error"].append(t),
                     lambda t, f: seen["reply"].append(t), None,
-                    # by lozanovvv_
                     on_switch=seen["switch"].append)
     made = {}
 
@@ -445,10 +448,10 @@ def make_brain(plans, backup):
         name = name or b._awake()[0]
         b.engine = made.setdefault(name, FakeEngine(b, name, plans[name]))
         return b.engine
+    # by lozanovvv_
     b._engine = engine
 
     def ask(text="открой чат"):
-        # by lozanovvv_
         import asyncio
 
         async def go():
@@ -456,10 +459,10 @@ def make_brain(plans, backup):
             if not b.ready:
                 await b._connect()
             b.turn = brain.Turn(text, "final")
+            # by lozanovvv_
             await b._task(b.turn, b.generation)
         asyncio.run(go())
     return b, made, seen, ask
-# by lozanovvv_
 
 
 def test_next_ai_takes_over_when_the_limit_ends():
@@ -467,10 +470,10 @@ def test_next_ai_takes_over_when_the_limit_ends():
         "claude": ["act", ("", "usage limit reached")], "codex": [("Чат открыт.", None)] * 2,
         "gemini": []}, ["codex", "gemini"])
     ask()
+    # by lozanovvv_
     assert seen["reply"] == ["Чат открыт."] and not seen["error"]
     assert seen["switch"] == ["Лимит claude исчерпан. Продолжает Codex."]
     note = made["codex"].heard[0]
-    # by lozanovvv_
     assert "открой чат" in note and "pressed t" in note and "Never repeat" in note
     assert b._awake() == ["codex", "gemini"]
     ask("ещё раз")                          # следующая просьба сразу идёт запасному
@@ -478,10 +481,10 @@ def test_next_ai_takes_over_when_the_limit_ends():
     b.resting["claude"] = 0                 # лимит обновился
     assert b._awake()[0] == "claude"
 
+# by lozanovvv_
 
 def test_unavailable_spare_is_skipped_and_last_error_is_shown():
     b, made, seen, ask = make_brain({
-        # by lozanovvv_
         "claude": [("", "429 rate limit")], "codex": "down", "gemini": [("Готово.", None)]},
         ["codex", "gemini"])
     ask()
@@ -489,10 +492,10 @@ def test_unavailable_spare_is_skipped_and_last_error_is_shown():
     b, made, seen, ask = make_brain({"claude": [("", "usage limit")]}, [])
     ask()
     assert seen["error"] == ["Лимит claude исчерпан. Подробности."] and not seen["switch"]
+    # by lozanovvv_
     b, made, seen, ask = make_brain({"claude": [("", "max_turns limit")], "codex": []}, ["codex"])
     ask()
     assert not seen["switch"]               # ошибка самой задачи ИИ не меняет
-# by lozanovvv_
 
 
 def test_free_models_only():
@@ -500,10 +503,10 @@ def test_free_models_only():
     g = [{"id": f"models/gemini-{n}"} for n in (
         "2.5-flash", "3.8-flash", "3.5-flash-lite", "3.8-live", "3.1-pro-preview",
         "3.8-flash-tts", "2.5-flash-image")]
+    # by lozanovvv_
     assert choose("gemini", g, "normal") == "gemini-3.8-flash"
     assert choose("gemini", g, "fast") == "gemini-3.5-flash-lite"
 
-    # by lozanovvv_
     def m(name, *inputs, tools=True):
         return {"id": name, "architecture": {"input_modalities": list(inputs)},
                 "supported_parameters": ["tools"] if tools else []}
@@ -511,10 +514,10 @@ def test_free_models_only():
     assert choose("openrouter", r, "smart") is None
     r.append(m("google/gemma-4-31b-it:free", "text", "image"))
     assert choose("openrouter", r, "smart") == "google/gemma-4-31b-it:free"
+# by lozanovvv_
 
 
 def test_api_engine_runs_tools(monkeypatch):
-    # by lozanovvv_
     import asyncio
     import base64
     import io
@@ -522,10 +525,10 @@ def test_api_engine_runs_tools(monkeypatch):
 
     import httpx
     from PIL import Image
+    # by lozanovvv_
 
     from downdraft import api_engine
     pic = io.BytesIO()
-    # by lozanovvv_
     Image.new("RGB", (8, 8)).save(pic, "WEBP")
     raw = base64.b64encode(pic.getvalue()).decode()
     sent, answers = [], [
@@ -533,10 +536,10 @@ def test_api_engine_runs_tools(monkeypatch):
             {"id": "1", "type": "function", "function": {
                 "name": "look", "arguments": "{}"}}]},
         {"role": "assistant", "content": "Вижу рабочий стол."}]
+    # by lozanovvv_
 
     def serve(request):
         if request.url.path.endswith("/models"):
-            # by lozanovvv_
             return httpx.Response(200, json={"data": [{"id": "models/gemini-3.8-flash"}]})
         body = json.loads(request.content)
         if "reasoning_effort" in body:
@@ -544,10 +547,10 @@ def test_api_engine_runs_tools(monkeypatch):
         sent.append(body)
         return httpx.Response(200, json={"choices": [{"message": answers[len(sent) - 1]}]})
     client = httpx.AsyncClient
+    # by lozanovvv_
     monkeypatch.setattr(api_engine.keys, "get", lambda n: "k")
     monkeypatch.setattr(api_engine.httpx, "AsyncClient",
                         lambda **k: client(transport=httpx.MockTransport(serve), **k))
-    # by lozanovvv_
 
     async def call(name, args):
         return {"content": [{"type": "image", "data": raw, "mimeType": "image/webp"},
@@ -555,10 +558,10 @@ def test_api_engine_runs_tools(monkeypatch):
     b = types.SimpleNamespace(cfg={"mode": "normal", "think": "auto"}, feeds=[], finished="",
                               generation=0, turn=None, call=call, on_models=lambda n: None)
 
+    # by lozanovvv_
     async def go():
         e = api_engine.ApiEngine(b, "gemini")
         await e.connect()
-        # by lozanovvv_
         return await e.exchange([{"type": "image", "source": {"data": raw}},
                                  {"type": "text", "text": "что на экране"}], 0, 0.0)
     assert asyncio.run(go()) == ("Вижу рабочий стол.", None)
@@ -566,10 +569,10 @@ def test_api_engine_runs_tools(monkeypatch):
     assert [m["role"] for m in talk] == ["system", "user", "assistant", "tool", "user"]
     assert talk[2]["extra_content"] == {"sign": "x"} and talk[3]["content"] == "screen"
     assert talk[1]["content"][0]["type"] == "text"          # старый снимок убран
+    # by lozanovvv_
     assert talk[4]["content"][0]["type"] == "image_url"
 
 
-# by lozanovvv_
 def test_every_label_has_an_english_name():
     from downdraft import ui, words
     from downdraft.words import tr
@@ -577,10 +580,10 @@ def test_every_label_has_an_english_name():
     try:
         shown = [t for _, title, options in ui.CHOICES for t in (title, *(o for _, o in options))]
         for text in [*shown, *(t for _, t in ui.SWITCHES), "Подтвердите отправку: Hello",
+                     # by lozanovvv_
                      "Лимит Codex исчерпан. Продолжает Gemini.", "Обычная, Sonnet",
                      "Скачиваю голос Дмитрий, около 60 МБ. Один раз.",
                      "Нет входа в Claude. Стрелочка у кружка, «Войти».",
-                     # by lozanovvv_
                      "Нет связи с Codex. Проверьте интернет и VPN.",
                      "Не выполнено: программа «Foo» не найдена в меню «Пуск»"]:
             assert not __import__("re").search("[а-яё]", tr(text), 2), (text, tr(text))
@@ -588,3 +591,69 @@ def test_every_label_has_an_english_name():
         assert tr("Письмо Илье открыто.") == "Письмо Илье открыто."     # ответ ИИ не трогаем
     finally:
         words.now = old
+# by lozanovvv_
+
+
+def make_release(tag, version=None, spoil=False):
+    import hashlib
+    import io
+    import json
+    import zipfile
+
+    from downdraft import update
+    buf = io.BytesIO()
+    # by lozanovvv_
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("downdraft/__init__.py", f'__version__ = "{version or tag[1:]}"\n')
+        z.writestr("requirements.txt", "same")
+        z.writestr("Downdraft.pyw", "new")
+    data = buf.getvalue()
+    url = f"https://github.com/{update.REPO}/releases/download/{tag}/{update.ASSET}"
+    digest = "sha256:" + ("0" * 64 if spoil else hashlib.sha256(data).hexdigest())
+    about = json.dumps({"tag_name": tag, "assets": [
+        {"name": update.ASSET, "browser_download_url": url, "digest": digest}]}).encode()
+    return lambda u: about if u == update.API else data
+# by lozanovvv_
+
+
+def test_update_is_checked_before_it_is_used(tmp_path):
+    from downdraft import update
+    stage = tmp_path / "update"
+    assert update.check(stage, make_release("v0.0.1")) == "" and not stage.exists()
+    with pytest.raises(RuntimeError):
+        update.check(stage, make_release("v99.0.0", spoil=True))
+    with pytest.raises(RuntimeError):
+        update.check(stage, make_release("v99.0.0", version="1.0.0"))
+    # by lozanovvv_
+    assert not (stage / "ready").exists()
+    assert update.check(stage, make_release("v99.0.0")) == "99.0.0"
+    assert (stage / "ready").read_text() == "99.0.0"
+
+
+def test_update_replaces_files_and_can_go_back(tmp_path):
+    import importlib.machinery
+    import importlib.util
+
+    from downdraft import update
+    # by lozanovvv_
+    path = Path(__file__).parent.parent / "Downdraft.pyw"
+    loader = importlib.machinery.SourceFileLoader("starter", str(path))
+    m = importlib.util.module_from_spec(importlib.util.spec_from_loader("starter", loader))
+    loader.exec_module(m)
+    m.ROOT, m.STAGE = tmp_path, tmp_path / "update"
+    (tmp_path / "downdraft").mkdir()
+    (tmp_path / "downdraft/__init__.py").write_text("old")
+    (tmp_path / "requirements.txt").write_text("same")
+    (tmp_path / "Downdraft.pyw").write_text("old")
+    (tmp_path / "mine.txt").write_text("чужое", encoding="utf-8")
+    # by lozanovvv_
+    update.check(m.STAGE, make_release("v99.0.0"))
+    m.apply_update()
+    assert "99.0.0" in (tmp_path / "downdraft/__init__.py").read_text()
+    assert (m.STAGE / "trial").exists() and (tmp_path / "mine.txt").exists()
+    assert m.restore()                      # новая версия не запустилась
+    assert (tmp_path / "downdraft/__init__.py").read_text() == "old"
+    assert (tmp_path / "Downdraft.pyw").read_text() == "old"
+    assert not (m.STAGE / "trial").exists()
+    m.apply_update()                        # второй раз сломанное не ставится
+    assert (tmp_path / "Downdraft.pyw").read_text() == "old"

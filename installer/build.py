@@ -23,14 +23,17 @@ for name in ("downdraft", "Downdraft.pyw", "Downdraft.ico", "Downdraft.icns", "l
     elif source.exists():
         shutil.copy2(source, payload / name)
 
+OUT.mkdir(exist_ok=True)
+shutil.make_archive(str(OUT / "Downdraft-update"), "zip", payload)      # для автообновления
+
 import uv  # noqa: E402
 
 args = [sys.executable, "-m", "PyInstaller", "--noconfirm", "--clean", "--windowed",
         "--name", "Downdraft-Setup", "--distpath", str(OUT), "--workpath", str(HERE / "build"),
+        # by lozanovvv_
         "--specpath", str(HERE / "build"), "--paths", str(HERE),
         "--icon", str(ROOT / ("Downdraft.icns" if MAC else "Downdraft.ico")),
         "--add-data", f"{payload}{SEP}payload", "--add-data", f"{HERE / 'art'}{SEP}art",
-        # by lozanovvv_
         "--add-binary", f"{uv.find_uv_bin()}{SEP}.",
         *(["--onefile"] if WIN else ["--osx-bundle-identifier", "com.lozanovvv.downdraft.setup"])]
 for module in ("QtNetwork", "QtQml", "QtQuick", "QtSql", "QtTest", "QtXml", "QtOpenGL"):
@@ -38,10 +41,10 @@ for module in ("QtNetwork", "QtQml", "QtQuick", "QtSql", "QtTest", "QtXml", "QtO
 subprocess.run([*args, str(HERE / "installer.py")], check=True)
 if MAC:
     stage = OUT / "stage"
+    # by lozanovvv_
     shutil.rmtree(stage, ignore_errors=True)
     stage.mkdir()
     subprocess.run(["ditto", str(OUT / "Downdraft-Setup.app"),
-                    # by lozanovvv_
                     str(stage / "Downdraft Setup.app")], check=True)
     subprocess.run(["hdiutil", "create", "-volname", "Downdraft", "-srcfolder", str(stage), "-ov",
                     "-format", "UDZO", str(OUT / "Downdraft-Setup.dmg")], check=True)

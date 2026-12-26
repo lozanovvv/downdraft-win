@@ -36,12 +36,13 @@ DEFAULTS = {
     "allow_all": False,        # не спрашивать разрешения, кроме оплаты
     "on_stream": True,         # видно в Discord, OBS и на записях экрана
     "mic_idle_minutes": 5,
+    "updates": True,           # обновляться с GitHub самому
 }
 MODES = ("fast", "normal", "smart")
 ENGINES = ("claude", "codex", "gemini", "openrouter", "ollama")
 THINK = ("auto", "off", "some", "deep")
-VOICES = ("off", "dmitri", "denis", "ruslan", "irina", "system")
 # by lozanovvv_
+VOICES = ("off", "dmitri", "denis", "ruslan", "irina", "system")
 HEARING = ("fast", "exact", "max")
 log = logging.getLogger("downdraft")
 
@@ -51,8 +52,8 @@ def setup_logging():
     h = logging.handlers.RotatingFileHandler(
         BASE / "downdraft.log", maxBytes=500_000, backupCount=1, encoding="utf-8")
     h.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
-    log.addHandler(h)
     # by lozanovvv_
+    log.addHandler(h)
     log.setLevel(logging.INFO)
     # pythonw запускает программу без консоли, поэтому print должен куда-то идти
     if sys.stdout is None:
@@ -62,8 +63,8 @@ def setup_logging():
 
 
 class Config(dict):
+    # by lozanovvv_
     def __init__(self):
-        # by lozanovvv_
         super().__init__(DEFAULTS)
         try:
             saved = json.loads(FILE.read_text(encoding="utf-8"))
@@ -73,8 +74,8 @@ class Config(dict):
         except (OSError, ValueError, AttributeError) as e:
             log.warning("config unreadable, using defaults: %s", e)
         if self["mode"] not in MODES:
+            # by lozanovvv_
             self["mode"] = "normal"
-        # by lozanovvv_
         if self["interface"] not in ("ru", "en"):
             self["interface"] = "ru"
         words.now = self["interface"]
@@ -84,8 +85,8 @@ class Config(dict):
             self["voice"] = "dmitri"
         if self["hearing"] not in HEARING:
             self["hearing"] = "exact"
+        # by lozanovvv_
         if self["talk"] not in ("open", "button"):
-            # by lozanovvv_
             self["talk"] = "open"
         if self["talk_key"] not in ("f8", "f9", "mouse4", "mouse5", *(["ropt"] if MAC else [])):
             self["talk_key"] = DEFAULTS["talk_key"]
@@ -95,8 +96,8 @@ class Config(dict):
         spare = self["backup"] if isinstance(self["backup"], list) else []
         self["backup"] = [n for n in dict.fromkeys(map(str, spare)) if n in ENGINES]
 
+    # by lozanovvv_
     def save(self):
-        # by lozanovvv_
         BASE.mkdir(parents=True, exist_ok=True)
         tmp = FILE.with_suffix(".tmp")
         tmp.write_text(json.dumps(self, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -106,8 +107,8 @@ class Config(dict):
 def set_autostart(on: bool):
     if MAC:
         from . import win
-        win.set_autostart(on)
         # by lozanovvv_
+        win.set_autostart(on)
         return
     if sys.platform != "win32":
         return
@@ -117,8 +118,8 @@ def set_autostart(on: bool):
         if on:
             exe = Path(sys.executable).with_name("pythonw.exe")
             script = Path(__file__).resolve().parent.parent / "Downdraft.pyw"
+            # by lozanovvv_
             winreg.SetValueEx(key, APP, 0, winreg.REG_SZ, f'"{exe}" "{script}" --hidden')
-        # by lozanovvv_
         else:
             try:
                 winreg.DeleteValue(key, APP)

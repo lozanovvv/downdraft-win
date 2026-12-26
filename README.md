@@ -5,7 +5,7 @@
 <p align="center">
 <b>An agent that starts working while you are still speaking.</b><br>
 It sees the screen, clicks, types, opens apps and answers aloud. Talk to it freely or hold <kbd>F8</kbd>.<br>
-Written in Python from scratch. The interface is in Russian, commands work in Russian and English.
+Written in Python from scratch. Interface and commands in English and Russian.
 </p>
 
 <table align="center">
@@ -19,7 +19,7 @@ Written in Python from scratch. The interface is in Russian, commands work in Ru
 
 <p align="center"><img alt="version 2.0.0" src="https://img.shields.io/badge/version-2.0.0-ff9f6b?style=flat-square"> <img alt="Windows 10 | 11 x64" src="https://img.shields.io/badge/Windows_10_%7C_11-x64-3f7391?style=flat-square"> <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-3f7391?style=flat-square"> <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-5b6b76?style=flat-square"> <a href="https://github.com/lozanovvv/downdraft-win/actions"><img alt="tests" src="https://github.com/lozanovvv/downdraft-win/actions/workflows/test.yml/badge.svg"></a></p>
 
-<p align="center"><a href="https://github.com/lozanovvv/downdraft-win/archive/refs/heads/main.zip"><img alt="DOWNLOAD FOR WINDOWS" src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-ff8a4c?style=for-the-badge"></a> <a href="https://github.com/lozanovvv/downdraft-mac"><img alt="MAC VERSION" src="https://img.shields.io/badge/MAC_VERSION-17222b?style=for-the-badge&logo=apple&logoColor=white"></a></p>
+<p align="center"><a href="https://github.com/lozanovvv/downdraft-win/releases/latest/download/Downdraft-Setup.exe"><img alt="DOWNLOAD FOR WINDOWS" src="https://img.shields.io/badge/DOWNLOAD_FOR_WINDOWS-ff8a4c?style=for-the-badge"></a> <a href="https://github.com/lozanovvv/downdraft-mac"><img alt="MAC VERSION" src="https://img.shields.io/badge/MAC_VERSION-17222b?style=for-the-badge&logo=apple&logoColor=white"></a></p>
 
 <p align="center"><sub>Made by one person: lozanovvv_</sub></p>
 
@@ -55,11 +55,16 @@ Keys are kept in the password store of the system, never in files.
 
 ## Install
 
-1. [Download the archive](https://github.com/lozanovvv/downdraft-win/archive/refs/heads/main.zip) and unpack it to a permanent folder.
-2. Run `install.bat`. It installs Python 3.12 if needed and asks who will think: Claude or Codex.
+<p align="center"><img src="docs/installer.png" alt="Installer" width="100%"></p>
+
+1. [Download Downdraft-Setup.exe](https://github.com/lozanovvv/downdraft-win/releases/latest/download/Downdraft-Setup.exe) and run it.
+2. Choose the language, the AI, the voice and the options. Python and everything else is installed for you, without administrator rights.
 3. Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Space</kbd> and speak.
 
-The speech model is downloaded on the first run: about 1.6 GB with an NVIDIA card, about 0.5 GB without one.
+> [!NOTE]
+> The file has no paid signature, so SmartScreen may warn: More info, Run anyway. The installer is built by [GitHub Actions](https://github.com/lozanovvv/downdraft-win/actions) from this code.
+
+**Updates install themselves.** Downdraft looks at the releases of this repository, checks the SHA-256 sum, waits until you have not used it for ten minutes and restarts. If the new version does not start, the old one comes back. Switch it off in Settings, More.
 
 ## Controls
 

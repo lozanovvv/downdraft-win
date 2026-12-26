@@ -296,7 +296,7 @@ Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' 'Downd
 Remove-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Downdraft' -Recurse -ErrorAction SilentlyContinue
 # удаляем только то, что ставил установщик: чужие файлы в папке остаются
 Set-Location $env:TEMP
-foreach ($n in '.venv', 'python', 'codex', 'downdraft', 'Downdraft.pyw', 'Downdraft.ico', 'Downdraft.icns', 'login.bat', 'login.command', 'requirements.txt', 'LICENSE', 'README.md', 'uninstall.ps1') { Remove-Item -LiteralPath (Join-Path $r $n) -Recurse -Force -ErrorAction SilentlyContinue }
+foreach ($n in '.venv', 'python', 'codex', 'downdraft', 'Downdraft.pyw', 'Downdraft.ico', 'Downdraft.icns', 'login.bat', 'login.command', 'requirements.txt', 'LICENSE', 'README.md', 'update', 'uninstall.ps1') { Remove-Item -LiteralPath (Join-Path $r $n) -Recurse -Force -ErrorAction SilentlyContinue }
 if (-not (Get-ChildItem -LiteralPath $r -Force)) { Remove-Item -LiteralPath $r }
 """
 # by lozanovvv_
